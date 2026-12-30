@@ -479,9 +479,9 @@
     },
     async code(b) {
       const l = $('b', b);
-      try { await navigator.clipboard.writeText(code()); l.textContent = 'Copied!'; say('That’s me, in one line.'); }
+      try { await navigator.clipboard.writeText(code()); l.textContent = 'Copied!'; b.classList.add('copied'); say('That’s me, in one line.'); }
       catch { getSelection().selectAllChildren($('code', b)); l.textContent = 'Selected'; }
-      setTimeout(() => { l.textContent = 'Copy'; }, 1800);
+      setTimeout(() => { l.textContent = 'Copy'; b.classList.remove('copied'); }, 1600);
     },
   };
   function perform(k) {
@@ -552,6 +552,13 @@
     }
   });
   const pressEyes = k => $$('[data-eyes-on]').forEach(b => b.setAttribute('aria-pressed', b.dataset.eyesOn === k));
+  $('#chime').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (sound) { audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); }
+      const s = springs.find(q => q.el === $('#chime')); if (s) ring(s);
+    }
+  });
 
   // ---------- Pointer ----------
   let was = null;

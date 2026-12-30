@@ -1,12 +1,14 @@
-# Mofu 1.3 — User Guide
+# Mofu 1.4 — User Guide
 
-[Live browser demo](https://lysprd.github.io/mofu/) · [Releases](https://github.com/Lysprd/mofu/releases/latest) · [Overview](README.md) · [Licenses](THIRD_PARTY_LICENSES.md)
+[Live browser demo](https://lysprd.github.io/mofu/) · [Release 1.4.0](https://github.com/Lysprd/mofu/releases/tag/v1.4.0) · [Overview](README.md) · [Licenses](THIRD_PARTY_LICENSES.md)
 
 Mofu is a native procedural 3D desktop cat built in Rust, for macOS (Apple Silicon) and Windows (x64). It uses about **39 MB** of memory on macOS and **42 MB** on Windows, and draws a frame in **0.60 ms** on an Apple M1 and **0.52 ms** on our Windows test PC. It is 100% local, with zero background network (on-demand GitHub Releases check only when you click *Check for updates*).
 
 ---
 
 ## Install & Quick Start
+
+The downloads and the settings folder keep the `Mofu-1.3` name in 1.4.0, so an update finds your existing cat and profiles.
 
 - **macOS (Apple Silicon):** open `Mofu-1.3-macOS.dmg` and drag `Mofu-1.3.app` to *Applications*. The first time, right-click it and choose *Open*. A monochrome cat icon appears in the menu bar (open eyes when active, closed eyes when paused).
 - **Windows (x64), installer:** run `Mofu-1.3-Windows-x64-Setup.exe`. It needs no administrator rights: it copies Mofu to `%LocalAppData%\Programs\Mofu`, adds a Start menu shortcut, turns on *Launch at login* the first time, and opens the Studio. Running a newer installer updates Mofu and keeps your settings, including your *Launch at login* choice.
@@ -38,9 +40,11 @@ Choose **Check for updates…** in the menu bar or tray menu, or in the Studio�
 
 ## Customisation, Accessories & `MOFU-...` Codes
 
-- **5 starter cats:** **Nori**, **Mochi** (Totoro leaf), **Yuzu** (Knitted scarf), **Pêche** (Jiji collar), and **Sésame**.
-- **6 procedural 3D accessories** (in the Studio and the menu): **Jiji collar**, **Knitted scarf**, **Totoro leaf**, **Felt beret**, **Tangerine**, and **Brass glasses**.
-- **Studio & sharing:** the same *Washi & Sumi* Studio on both systems, built with native AppKit on macOS and native Win32 on Windows (no Electron, sharp on every display scale). Live preview, coat/eye/pattern/proportion sliders, **Surprise** button, Undo, and offline `MOFU-...` codes you can copy and share with friends (no server involved).
+- **5 starter cats:** **Nori**, **Mochi** (Totoro leaf), **Yuzu** (Knitted scarf), **Peach** (Jiji collar), and **Sesame**.
+- **12 procedural 3D accessories** (in the Studio and the menu): **Jiji collar**, **Knitted scarf**, **Totoro leaf**, **Felt beret**, **Tangerine**, **Brass glasses**, **Bandana**, **Straw hat**, **Crown**, **Headphones**, **Bowtie**, and **Sakura**.
+- **7 coat patterns** (Studio, *Style › Essential*): **Solid**, **Tabby**, **Spotted**, **Bicolor**, **Calico**, **Tuxedo**, and **Siamese**. *Intensity* and *Auto* in *Refine* set how strongly the pattern shows.
+- **Fluff** (Studio, *Style › Refine*): a slider from **Smooth** to full **Angora**, with a thicker tail, cheeks, ruff and ear tufts. *Reset* brings back the smooth coat.
+- **Studio & sharing:** the same *Washi & Sumi* Studio on both systems, built with native AppKit on macOS and native Win32 on Windows (no Electron, sharp on every display scale). Live preview, coat/eye/pattern/proportion sliders, **Surprise** button, Undo, and offline `MOFU-...` codes you can copy and share with friends (no server involved). Codes made in 1.3 still work. A code that uses a new pattern or accessory needs 1.4.0 on the other side.
 
 ---
 

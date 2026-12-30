@@ -12,14 +12,14 @@
   const COAT_NAMES = ['Ink', 'Rice', 'Clay', 'Slate', 'Sakura', 'Moss', 'Plum'];
   const EYES = [0xffcf56, 0xffbe47, 0x77dfbf, 0x91ceff];
   const EYE_NAMES = ['Natural', 'Amber', 'Jade', 'Sky'];
-  const PATTERNS = ['Solid', 'Tabby', 'Spotted', 'Bicolor'];
-  const WEAR = ['None', 'Jiji', 'Scarf', 'Leaf', 'Beret', 'Tangerine', 'Glasses'];
+  const PATTERNS = ['Solid', 'Tabby', 'Spotted', 'Bicolor', 'Calico', 'Tuxedo', 'Siamese'];
+  const WEAR = ['None', 'Jiji', 'Scarf', 'Leaf', 'Beret', 'Tangerine', 'Glasses', 'Bandana', 'Straw hat', 'Crown', 'Headphones', 'Bowtie', 'Sakura'];
   const PRESETS = {
-    Nori: { style: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 0], coat: 0, eyes: 0, acc: 0 },
-    Mochi: { style: [4, 6, -4, 0, -8, 10, -15, 0, 0, 2, 59, 0], coat: 1, eyes: 2, acc: 3 },
-    Yuzu: { style: [12, 4, 14, 0, 12, -6, 22, 0, 0, 1, 73, 0], coat: 2, eyes: 1, acc: 2 },
-    'Pêche': { style: [6, 10, 6, 0, 8, 0, 14, 0, 0, 3, 65, 0], coat: 4, eyes: 3, acc: 1 },
-    'Sésame': { style: [-4, 0, -6, 0, -10, 14, -20, 0, 0, 3, 69, 0], coat: 3, eyes: 2, acc: 0 },
+    Nori: { style: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 0], coat: 0, eyes: 0, acc: 0, fluff: 0 },
+    Mochi: { style: [4, 6, -4, 0, -8, 10, -15, 0, 0, 2, 59, 0], coat: 1, eyes: 2, acc: 3, fluff: 0 },
+    Yuzu: { style: [12, 4, 14, 0, 12, -6, 22, 0, 0, 1, 73, 0], coat: 2, eyes: 1, acc: 2, fluff: 0 },
+    'Peach': { style: [6, 10, 6, 0, 8, 0, 14, 0, 0, 3, 65, 0], coat: 4, eyes: 3, acc: 1, fluff: 0 },
+    'Sesame': { style: [-4, 0, -6, 0, -10, 14, -20, 0, 0, 3, 69, 0], coat: 3, eyes: 2, acc: 0, fluff: 0 },
   };
   const copyLook = l => ({ ...l, style: [...l.style] });
   let look = { ...copyLook(PRESETS.Nori), acc: 1 };
@@ -77,8 +77,9 @@
       q[9] = target.pace || 1.6; q[10] = target.gap || 42; q[11] = cat.cmd; cat.cmd = 0;
       q[12] = innerWidth; q[13] = innerHeight; q[14] = reduced ? 1 : 0;
       for (let i = 0; i < 7; i++) q[16 + i] = st[i] / 50;
-      q[23] = COATS[l.coat] + 1; q[24] = EYES[l.eyes] + 1; q[25] = st[9] + l.acc * 4;
+      q[23] = COATS[l.coat] + 1; q[24] = EYES[l.eyes] + 1; q[25] = (st[9] & 7) + (l.acc << 3);
       q[26] = (st[10] ? st[10] - 1 : 64) / 100; q[28] = mode === 'focus' || mode === 'call' ? 20 : 45;
+      q[29] = l.fluff / 100 * .99;   // packed like live.go: the whole part is the music flag, always 0 on the web
       x.mofu_engine_step(ptr, req, hdr, pix);
       const h = cat.h = Array.from(new Float64Array(x.memory.buffer, hdr, 12));
       cat.x = h[0] + cat.dx; cat.y = h[1] + cat.dy; cat.asleep = h[6] > .95;
@@ -174,7 +175,7 @@
   function spring(el, kind, tone) { const s = { el, kind, tone, a: 0, v: 0, q: 0, w: 0, on: false, live: false }; springs.push(s); return s; }
   const letters = $$('#word g').map((g, i) => spring(g, 'letter', SCALE[i]));
   spring($('#chime'), 'swing', 1174.66);
-  $$('.peg').forEach((p, i) => spring(p, 'swing', SCALE[i]));
+  $$('.peg').forEach((p, i) => spring(p, 'swing', SCALE[i % SCALE.length]));
   function measure() { for (const s of springs) { const b = box(s.el); if (s.live && s.b) continue; s.b = b; } }
   const kick = (s, a, q = 0) => { if (reduced) return; s.v = clamp(s.v + a, -420, 420); s.w = clamp(s.w + q, -9, 9); s.live = true; };
   function ring(s) {
@@ -464,7 +465,7 @@
   const cute = ['Meow.', 'How do I look?', 'Ooh.', 'Still me.', 'Fancy.'];
   let cuteI = 0;
   const dressed = () => { const c = cats[0]; if (c) c.cmd = 12; say(cute[cuteI++ % cute.length], 1.800); paint(); };
-  const code = () => 'MOFU-' + btoa(JSON.stringify({ Name: 'Mofu', Style: look.style, Coat: look.coat, Eyes: look.eyes, Size: 1, Pace: 0, Gap: 0, Mode: 0, Nap: 0, Accessory: look.acc, Fixed: false, Once: false })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const code = () => 'MOFU-' + btoa(JSON.stringify({ Name: 'Mofu', Style: look.style, Coat: look.coat, Eyes: look.eyes, Size: 1, Pace: 0, Gap: 0, Mode: 0, Nap: 0, Accessory: look.acc, Fluff: look.fluff || undefined, Fixed: false, Once: false })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function openPanel(on) { panel.hidden = !on; $('[data-act=cat]').setAttribute('aria-expanded', on); }
   const ACT = {
     fish: () => { if (toy === 'fish' && treat) { queue = Math.min(queue + 1, 8); say(queue > 2 ? 'So many fish.' : 'Another one!'); } else { toy = null; setToy('fish'); } },
@@ -474,7 +475,7 @@
     sound: () => { sound = !sound; if (sound) { note(523.25); purr(); } say(sound ? 'Purrr.' : 'Shhh.'); paint(); },
     surprise() {
       const r = (n, o) => Math.floor(Math.random() * n) - o;
-      look = { coat: r(7, 0), eyes: r(4, 0), acc: r(7, 0), style: [r(41, 15), r(35, 10), r(41, 15), 0, r(31, 15), r(31, 15), r(61, 30), 0, 0, r(4, 0), 48 + r(38, 0), 0] };
+      look = { coat: r(7, 0), eyes: r(4, 0), acc: r(13, 0), fluff: r(101, 0), style: [r(41, 15), r(35, 10), r(41, 15), 0, r(31, 15), r(31, 15), r(61, 30), 0, 0, r(7, 0), 48 + r(38, 0), 0] };
       [0, 1, 2].forEach(i => setTimeout(() => note(SCALE[r(6, 0)], .4), i * 80)); dressed();
     },
     async code(b) {
@@ -504,7 +505,9 @@
     $$('[data-eyes]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.eyes === look.eyes));
     $$('[data-pattern]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pattern === look.style[9]));
     $$('[data-wear]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wear === look.acc));
-    $$('[data-preset]').forEach(b => { const p = PRESETS[b.dataset.preset]; b.setAttribute('aria-pressed', p.coat === look.coat && p.eyes === look.eyes && p.acc === look.acc && String(p.style) === String(look.style)); });
+    $$('[data-preset]').forEach(b => { const p = PRESETS[b.dataset.preset]; b.setAttribute('aria-pressed', p.coat === look.coat && p.eyes === look.eyes && p.acc === look.acc && p.fluff === look.fluff && String(p.style) === String(look.style)); });
+    const f = $('#fluff'), soft = look.fluff <= 0 ? 'Smooth' : look.fluff >= 100 ? 'Angora' : look.fluff + '%';
+    f.value = look.fluff; f.style.setProperty('--v', look.fluff + '%'); f.setAttribute('aria-valuetext', soft); f.nextElementSibling.textContent = soft;
     $('#ticket code').textContent = code();
     const me = $('[data-act=cat]'); me.style.setProperty('--coat', hex(COATS[look.coat])); me.style.setProperty('--eyes', hex(EYES[look.eyes]));
   }
@@ -514,6 +517,9 @@
   $('#eyes').innerHTML = EYES.map((c, i) => `<button class="dot eye" data-eyes="${i}" style="--c:${hex(c)}" aria-label="${EYE_NAMES[i]}" title="${EYE_NAMES[i]}"></button>`).join('');
   $('#patterns').innerHTML = PATTERNS.map((p, i) => `<button data-pattern="${i}">${p}</button>`).join('');
   $('#wear').innerHTML = WEAR.map((p, i) => `<button data-wear="${i}">${p}</button>`).join('');
+
+  $('#fluff').addEventListener('input', e => { look.fluff = +e.target.value; idleAt = performance.now() / 1000; paint(); });
+  $('#fluff').addEventListener('change', () => { if (cats.length) dressed(); });
 
   document.addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -536,7 +542,7 @@
   const KEYS = { c: 'cat', t: 'fish', y: 'yarn', l: 'laser', p: 'perch', f: 'focus', d: 'duo', m: 'sound', s: 'surprise' };
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+    if (e.target && (e.target.isContentEditable || (e.target.type !== 'range' && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))) return;
     if (e.key === 'Escape') {
       if (!panel.hidden) { openPanel(false); $('[data-act=cat]').focus(); }
       else if (toy) setToy(null);

@@ -14,9 +14,9 @@
 Zero clutter, zero telemetry, no Electron. It keeps you company while you work and steps aside the second you need your screen.</p>
 
 <p>
-  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-macOS.dmg"><strong>Download for macOS</strong></a>
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.4.0/Mofu-1.3-macOS.dmg"><strong>Download for macOS</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64-Setup.exe"><strong>Download for Windows x64</strong></a> (<a href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64.zip">portable .zip</a>)
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.4.0/Mofu-1.3-Windows-x64-Setup.exe"><strong>Download for Windows x64</strong></a> (<a href="https://github.com/Lysprd/mofu/releases/download/v1.4.0/Mofu-1.3-Windows-x64.zip">portable .zip</a>)
   &nbsp;&middot;&nbsp;
   <a href="https://lysprd.github.io/mofu/"><strong>Try it live in your browser →</strong></a>
   &nbsp;&middot;&nbsp;
@@ -48,7 +48,7 @@ Most desktop pets run a whole browser in Electron, get in the way during calls, 
 | | Download | Memory | Engine frame time | Background network requests |
 |:--|:--:|:--:|:--:|:--:|
 | **macOS** (Apple M1) | `.dmg` | **~39 MB** | **0.60 ms** | **0** |
-| **Windows x64** | **5.9 MB** installer, **3.6 MB** portable | **~42 MB** | **0.52 ms** | **0** |
+| **Windows x64** | **5.9 MB** installer, **3.7 MB** portable | **~42 MB** | **0.52 ms** | **0** |
 
 <br />
 
@@ -60,7 +60,7 @@ Most desktop pets run a whole browser in Electron, get in the way during calls, 
 
 ## Make it yours
 
-Shape your cat in the Studio with a live preview: **7 coats**, **4 iris colours**, **4 patterns**, proportions, and temperament. Start from five ready-made cats (**Nori, Mochi, Yuzu, Pêche, Sésame**) or press **Surprise**. Every cat exports to a one-line `MOFU-...` code you can send to a friend — no server needed. The *Washi & Sumi* Studio is native on both systems: AppKit on macOS, Win32 on Windows.
+Shape your cat in the Studio with a live preview: **7 coats**, **4 iris colours**, **7 patterns** (Solid, Tabby, Spotted, Bicolor, Calico, Tuxedo, Siamese), a **fluff slider** from smooth to full **Angora**, proportions, and temperament. Start from five ready-made cats (**Nori, Mochi, Yuzu, Peach, Sesame**) or press **Surprise**. Every cat exports to a one-line `MOFU-...` code you can send to a friend — no server needed. The *Washi & Sumi* Studio is native on both systems: AppKit on macOS, Win32 on Windows.
 
 <p align="center">
   <img src="docs/Mofu-1.3-studio.png" alt="The Mofu Studio, with coat, eyes, pattern, accessory and size next to a live preview" width="740" />
@@ -70,9 +70,9 @@ Shape your cat in the Studio with a live preview: **7 coats**, **4 iris colours*
 
 <br />
 
-### Six procedural 3D accessories
+### Twelve procedural 3D accessories
 
-A **Jiji collar**, a **knitted scarf**, a **Totoro leaf**, a **felt beret**, a **winter tangerine**, and **round brass glasses**. Modelled in 3D so they follow every turn, pounce, and nap.
+A **Jiji collar**, a **knitted scarf**, a **Totoro leaf**, a **felt beret**, a **winter tangerine**, **round brass glasses**, a **ninja bandana**, a **straw hat**, a **little crown**, **headphones**, a **red bowtie**, and a **sakura flower**. Modelled in 3D so they follow every turn, pounce, and nap.
 
 <p align="center">
   <img src="docs/mofu-accessories.gif" alt="Mofu wearing the beret, the tangerine and the brass glasses" width="760" />
@@ -100,11 +100,11 @@ See [GUIDE.md](GUIDE.md) for all shortcuts, accessories, and privacy details.
 
 ## Install
 
-1. **macOS (Apple Silicon):** download [Mofu-1.3-macOS.dmg](https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-macOS.dmg), open it, and drag Mofu to *Applications*. The first time, right-click it and choose *Open*.
-2. **Windows (x64):** run [Mofu-1.3-Windows-x64-Setup.exe](https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64-Setup.exe). One click, no administrator rights. It installs Mofu for your account, adds it to the Start menu, turns on *Launch at login* (you can switch it off in the Studio) and opens the Studio. Prefer no installer? Unzip the [portable .zip](https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64.zip) and run `Mofu.exe`.
+1. **macOS (Apple Silicon):** download [Mofu-1.3-macOS.dmg](https://github.com/Lysprd/mofu/releases/download/v1.4.0/Mofu-1.3-macOS.dmg), open it, and drag Mofu to *Applications*. The first time, right-click it and choose *Open*.
+2. **Windows (x64):** run [Mofu-1.3-Windows-x64-Setup.exe](https://github.com/Lysprd/mofu/releases/download/v1.4.0/Mofu-1.3-Windows-x64-Setup.exe). One click, no administrator rights. It installs Mofu for your account, adds it to the Start menu, turns on *Launch at login* (you can switch it off in the Studio) and opens the Studio. Prefer no installer? Unzip the [portable .zip](https://github.com/Lysprd/mofu/releases/download/v1.4.0/Mofu-1.3-Windows-x64.zip) and run `Mofu.exe`.
 3. **Or try it right now:** [lysprd.github.io/mofu](https://lysprd.github.io/mofu/) runs Mofu’s own Rust engine in WebAssembly.
 
-Later versions are one click away with **Check for updates…** in the menu or the Studio. If you have 1.3.1 or earlier, download 1.3.2 by hand once.
+Later versions are one click away with **Check for updates…** in the menu or the Studio. If you have 1.3.1 or earlier, download 1.4.0 by hand once.
 
 <br />
 

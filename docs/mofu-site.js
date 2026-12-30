@@ -275,7 +275,6 @@
       }
       if (treat) return { x: treat.lx, y: treat.ly, gap: 8 };
     }
-    if (toy === 'yarn' && ball) return { x: ball.x, y: ball.y };
     if (toy === 'laser' && dot) return dot;
     if (mode === 'perch') return ledge(v) || pointer;
     if (stay) { if (t < stay.until) return stay; stay = null; }
@@ -285,14 +284,31 @@
   }
 
   const wool = [];
+  let prevPtr = null, lastKick = 0;
   function toys(v, dt) {
     if (toy === 'yarn' && ball) {
       if (!ball.grab) {
-        const c = cats[0], d = Math.hypot(ball.x - c.x, ball.y - feet(c));
-        if (d < c.size * .5 && performance.now() - ball.at > 700) {
-          ball.at = performance.now();
+        const c = cats[0], nowMs = performance.now();
+        if (prevPtr && nowMs - lastKick > 140) {
+          const pvx = (pointer.x - prevPtr.x) / dt, pvy = (pointer.y - prevPtr.y) / dt, pspd = Math.hypot(pvx, pvy);
+          if (pspd > 240 && Math.hypot(pointer.x - ball.x, pointer.y - ball.y) < 38) {
+            lastKick = nowMs;
+            const sc = Math.min(1, 1450 / pspd);
+            ball.vx = pvx * .78 * sc; ball.vy = pvy * .78 * sc;
+            note(280, .09, .06, 390);
+            if (c) {
+              const dc = Math.hypot(ball.x - c.x, ball.y - feet(c));
+              if (dc < 170) c.cmd = 4; else if (dc < 340) c.cmd = 12;
+            }
+          }
+        }
+        const d = c ? Math.hypot(ball.x - c.x, ball.y - feet(c)) : 9999;
+        if (c && d < c.size * .55 && nowMs - ball.at > 700) {
+          ball.at = nowMs;
           const a = Math.atan2(ball.y - feet(c), ball.x - c.x) + (Math.random() - .5) * 1.2, k = 420 + Math.random() * 420;
-          ball.vx = Math.cos(a) * k; ball.vy = Math.sin(a) * k * .8; note(240, .1, .07, 330);
+          ball.vx = Math.cos(a) * k; ball.vy = Math.sin(a) * k * .8;
+          c.cmd = 12;
+          note(240, .1, .07, 330);
         }
         ball.x += ball.vx * dt; ball.y += ball.vy * dt;
         const f = Math.exp(-1.3 * dt); ball.vx *= f; ball.vy *= f;
@@ -301,6 +317,7 @@
         if (ball.y < u || ball.y > b) { ball.vy *= -.85; ball.y = clamp(ball.y, u, b); }
         brush(ball.x, ball.y, ball.vx, true);
       }
+      prevPtr = { x: pointer.x, y: pointer.y };
       ball.a += (ball.vx * dt) / 26;
       yarn.style.transform = `translate(${ball.x - 29}px,${ball.y - 29}px) rotate(${ball.a}rad)`;
       const p = wool[wool.length - 1];
@@ -601,7 +618,7 @@
       ball.vx = .5 * ball.vx + .5 * (m.pageX - lx) / d; ball.vy = .5 * ball.vy + .5 * (m.pageY - ly) / d;
       ball.x = lx = m.pageX; ball.y = ly = m.pageY; lt = m.timeStamp;
     };
-    yarn.onpointerup = yarn.onpointercancel = () => { ball.grab = false; ball.at = performance.now(); ball.vx = clamp(ball.vx, -1900, 1900); ball.vy = clamp(ball.vy, -1900, 1900); yarn.onpointermove = null; };
+    yarn.onpointerup = yarn.onpointercancel = () => { ball.grab = false; ball.at = performance.now(); ball.vx = clamp(ball.vx, -1900, 1900); ball.vy = clamp(ball.vy, -1900, 1900); if (cats[0]) cats[0].cmd = 12; yarn.onpointermove = null; };
   });
 
   // ---------- Windows ----------

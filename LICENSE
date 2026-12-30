@@ -1,0 +1,13 @@
+Copyright (c) 2026 Lysprd (Mofu). All rights reserved.
+
+The Mofu application, binary distributions, visual branding, artwork,
+Studio interface, and original additions are proprietary software.
+Redistribution, resale, or reuse of the application, source code, or
+branding assets without prior written permission is prohibited.
+
+You may download and use the official Mofu releases for personal use.
+
+Third-party open-source components (including the procedural animation
+foundations adapted from PawCursor under the MIT License, Go, and
+golang.org/x/image) remain under their respective licenses; see
+THIRD_PARTY_LICENSES.md for full notices and attribution.

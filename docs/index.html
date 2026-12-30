@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mofu, a small cat for your desktop</title>
+<meta name="description" content="A desktop cat for macOS and Windows. Follows your cursor, naps when you stop, moves to the corner on calls. 2.9 MB, no network access.">
+<meta property="og:title" content="Mofu, a small cat for your desktop">
+<meta property="og:description" content="Follows your cursor, naps when you stop, moves to the corner on calls. 2.9 MB, no network access.">
+<meta property="og:image" content="https://lysprd.github.io/mofu/Mofu-1.3-studio.png">
+<link rel="icon" type="image/svg+xml" href="mofu-icon-clean.svg">
+<link rel="preload" href="fonts/zen-maru-gothic-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Zen Maru Gothic";src:url(fonts/zen-maru-gothic-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Zen Maru Gothic";src:url(fonts/zen-maru-gothic-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --washi:#f8f7f4;--card:#fff;--sumi:#1f2024;--soft:#615e57;--line:#e2ded5;--track:#efede7;
+  --mist:#dfe5e0;--moss:#c8d2ca;--moon:#ebe6dc;
+  --text:"Zen Maru Gothic",ui-rounded,system-ui,sans-serif;--ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --out:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;position:relative;background:var(--washi);color:var(--sumi);font:500 17px/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,68px);line-height:1.04;letter-spacing:-.035em}
+h2{font-size:clamp(29px,3.5vw,42px);line-height:1.12}
+h3{font-size:20px;line-height:1.3}
+p{text-wrap:pretty}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--sumi);outline-offset:3px;border-radius:8px}
+code{font:500 .88em ui-monospace,Menlo,Consolas,monospace}
+.wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+.soft{color:var(--soft)}
+#cats{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:60}
+#cats canvas{position:absolute;left:0;top:0;will-change:transform}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+header .brand{display:flex;align-items:center;gap:9px}
+header .brand img:first-child{width:34px}
+header .brand img:last-child{height:24px}
+nav{display:flex;gap:26px;font-size:15px}
+nav a{text-decoration:none;color:var(--soft)}
+nav a:hover{color:var(--sumi)}
+
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px 64px;align-items:end;padding:18px 0 32px}
+.hero p{font-size:18px;color:var(--soft);max-width:44ch}
+.get{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;background:var(--sumi);color:#fff;transition:background .15s,transform .2s var(--out)}
+.btn:hover{background:#383a42}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--card);color:var(--sumi);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.alt:hover{background:var(--track)}
+
+/* The desktop */
+.desk{width:min(1280px,100% - 32px);margin-inline:auto}
+#stage{position:relative;height:clamp(560px,100vh - 306px,720px);border-radius:20px;overflow:hidden;background:#eef0ec;isolation:isolate;font-family:var(--ui);font-weight:400;font-size:13px;line-height:1.45;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px #d8d6ce,0 30px 60px -34px #2a302b66}
+#stage.lasering{cursor:none}
+#stage>.wall{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.menubar{position:absolute;inset:0 0 auto;height:28px;display:flex;align-items:center;gap:18px;padding:0 14px;background:#f8f7f4d9;font-size:13px;z-index:30;white-space:nowrap}
+.menubar img{width:17px;display:block}
+.menubar b{font-weight:650}
+.menubar .r{margin-left:auto;display:flex;gap:16px;align-items:center;font-variant-numeric:tabular-nums}
+#rate{color:var(--soft)}
+.win{position:absolute;z-index:2;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 0 0 .5px #0000002e,0 8px 22px -8px #1f242033}
+.win.front{z-index:3;box-shadow:0 0 0 .5px #00000038,0 22px 48px -16px #1f242061}
+.bar{height:38px;display:flex;align-items:center;gap:8px;padding:0 13px;cursor:grab;touch-action:none;font-weight:600}
+.bar:active{cursor:grabbing}
+.bar i{width:12px;height:12px;border-radius:50%;background:#dcdad6}
+.front .bar i:nth-child(1){background:#ff5f57}.front .bar i:nth-child(2){background:#febc2e}.front .bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:8px;color:#4a4843}
+#notes-win{left:5%;top:76px;width:480px;height:330px;display:grid;grid-template:38px 1fr/148px 1fr}
+#notes-win .bar{grid-column:1/-1;background:linear-gradient(90deg,#f3f1ec 148px,#fff 148px)}
+.side{background:#f3f1ec;padding:4px 8px;display:flex;flex-direction:column;gap:2px}
+.side button{text-align:left;padding:6px 9px;border-radius:7px}
+.side button[aria-pressed=true]{background:#dedbd3;font-weight:600}
+#note{padding:2px 24px 20px;font-size:14px;line-height:1.6;outline:0;overflow:auto;user-select:text;-webkit-user-select:text}
+#note h3{font:700 20px/1.3 var(--ui);margin:4px 0 8px;letter-spacing:-.01em}
+#note p{margin-top:10px;color:#4a4843}
+#note ul{padding-left:20px}
+#note .todo{list-style:none;padding:0}
+#note .todo li{position:relative;padding-left:26px;margin:5px 0}
+#note .todo li::before{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.4px #aaa69c;cursor:pointer}
+#note .todo .done{color:#817d74}
+#note .todo .done::before{background:var(--sumi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.6 8.3 2.3 2.3 4.5-5' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
+#studio-win{right:5%;top:122px;width:336px;background:var(--washi)}
+.rows{padding:0 14px 14px}
+.row{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #ebe7df}
+.row:first-child{border:0;padding-top:2px}
+.row>span{color:#4a4843}
+.dots{display:flex;gap:5px}
+.dot{width:27px;height:27px;border-radius:50%;background:var(--c);background-clip:content-box;padding:4px;box-shadow:inset 0 0 0 1.8px transparent;transition:box-shadow .15s}
+.dot:hover{box-shadow:inset 0 0 0 1.8px #cfcabf}
+.dot[aria-pressed=true]{box-shadow:inset 0 0 0 1.8px var(--sumi)}
+.dot.eye{background:radial-gradient(circle,#111115 0 32%,var(--c) 34% 100%) content-box}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button,.mini{background:var(--card);box-shadow:inset 0 0 0 1px #e4e0d7;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:500;transition:background .12s}
+.chips button:hover,.mini:hover{background:var(--track)}
+.chips button[aria-pressed=true]{background:var(--sumi);color:#fff;box-shadow:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;border-top:1px solid #ebe7df}
+.mini{padding:9px;font-size:13px;font-weight:600}
+.mini.dark{background:var(--sumi);color:#fff;box-shadow:none}.mini.dark:hover{background:#383a42}
+
+.dock{position:absolute;left:50%;bottom:14px;translate:-50% 0;z-index:20;display:flex;gap:3px;padding:7px;border-radius:20px;background:#f8f7f4e6;box-shadow:0 0 0 .5px #0000002b,0 14px 32px -14px #1f24204d}
+.dock button{width:66px;padding:5px 0 4px;border-radius:14px;font-size:11.5px;font-weight:500;display:grid;justify-items:center;gap:3px;transition:background .15s}
+.dock svg{width:34px;height:34px;transition:transform .25s var(--out)}
+.dock button:hover svg{transform:translateY(-3px)}
+.dock button:active svg{transform:scale(.92)}
+.dock button[aria-pressed=true]{background:var(--sumi);color:#fff}
+.dock hr{width:1px;margin:8px 4px;border:0;background:#dcd8ce}
+
+#pill{position:absolute;left:0;top:0;z-index:25;width:110px;height:26px;border-radius:13px;background:#17171cd6;color:#faf5eb;font:600 12px/26px var(--ui);font-variant-numeric:tabular-nums;text-align:center;pointer-events:none}
+#fish{position:absolute;width:52px;z-index:16;pointer-events:none}
+#yarn{position:absolute;left:0;top:0;width:40px;height:40px;z-index:16;cursor:grab;touch-action:none}
+#laser{position:absolute;left:0;top:0;width:18px;height:18px;z-index:40;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#ffd9d9 0 26%,#ff383df2 30%,#ff383d00 70%)}
+#still{position:absolute;left:44%;top:36%;width:150px;z-index:15}
+#call{position:absolute;inset:0;z-index:10;background:#26282b;color:#f3f1ec;padding:44px 16px 118px;display:grid;grid-template:1fr/1.7fr 1fr;gap:10px}
+#call>div{position:relative;border-radius:14px;background:var(--b);display:grid;place-items:center;overflow:hidden}
+#call>div svg{height:62%;align-self:end}
+#call span{position:absolute;left:12px;bottom:10px;padding:2px 9px;border-radius:7px;background:#0000008c;font-size:12px}
+#call .others{background:none;display:grid;grid-template-rows:1fr 1fr;gap:10px;place-items:stretch}
+#call .others>div{position:relative;border-radius:14px;background:var(--b);display:grid;place-items:center;overflow:hidden}
+#call .leave{position:absolute;left:50%;bottom:104px;translate:-50% 0;background:#d8433b;color:#fff;font-weight:600;padding:8px 18px;border-radius:10px;z-index:2}
+[hidden]{display:none!important}
+#status{padding:14px 4px 0;text-align:center;color:var(--soft);font-size:16px;min-height:42px;overflow-wrap:anywhere}
+
+section{padding:clamp(72px,9vw,120px) 0 0}
+.lede{max-width:40ch;margin-top:14px;color:var(--soft)}
+
+.ways{display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px;border-top:1px solid var(--line)}
+.ways>div{padding:26px 30px 4px 0;display:flex;flex-direction:column;align-items:flex-start}
+.ways>div+div{padding-left:30px;border-left:1px solid var(--line)}
+.ways p{margin:8px 0 18px;color:var(--soft)}
+.try{margin-top:auto;font-weight:700;font-size:16px;text-decoration:underline;text-decoration-color:#b9b4a8;text-underline-offset:5px;text-decoration-thickness:1.5px;padding:6px 0}
+.try:hover{text-decoration-color:var(--sumi)}
+
+.pace{margin-top:44px;display:grid;grid-template-columns:4fr 3fr 3fr;background:linear-gradient(#eef0ec,#e3e8e3);border-radius:20px;overflow:hidden}
+.pace>div{padding:26px 28px 24px;display:flex;flex-direction:column;justify-content:flex-end}
+.pace>div+div{border-left:1px solid #d3dad4}
+.pace img{height:150px;align-self:center;margin-bottom:10px;object-fit:contain;max-width:100%}
+.ticks{height:20px;border-bottom:1.5px solid var(--sumi);background:repeating-linear-gradient(90deg,var(--sumi) 0 1.5px,transparent 1.5px var(--g));margin-bottom:12px}
+.pace strong{font-size:27px;line-height:1.1;letter-spacing:-.02em}
+.pace span{color:#535850;font-size:16px}
+.spec{display:grid;grid-template-columns:repeat(4,1fr);margin-top:28px}
+.spec div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.spec dd{font-weight:700;font-size:25px;letter-spacing:-.02em;line-height:1.3}
+.spec dt{color:var(--soft);font-size:16px}
+
+.priv{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:28px 56px;align-items:start}
+.priv ul{list-style:none;margin-top:12px}
+.priv li{padding:11px 0;border-top:1px solid var(--line)}
+.priv h3{padding-top:8px}
+
+.rail{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:36px}
+.rail.five{grid-template-columns:repeat(5,1fr)}
+.rail button{border-radius:18px;padding:18px 8px 14px;background:var(--track);font-weight:700;font-size:16px;line-height:1.3;transition:background .2s}
+.rail button:hover{background:var(--mist)}
+.rail button[aria-pressed=true]{background:var(--moss)}
+.rail img{width:88%;display:block;margin:0 auto 10px;transition:transform .35s var(--out)}
+.rail button:hover img{transform:translateY(-4px)}
+.studio{display:grid;grid-template-columns:1fr 1.75fr;gap:32px 64px;align-items:center}
+.studio img{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 34px 60px -38px #2a302b80}
+.studio p+p{margin-top:14px}
+figcaption{margin-top:12px;font-size:15px;color:var(--soft)}
+
+.play{display:grid;grid-template-columns:1fr 1.75fr;gap:24px 64px}
+.play dl>div{display:grid;grid-template-columns:150px 1fr auto;gap:20px;padding:15px 0;border-top:1px solid var(--line);align-items:baseline}
+.play dt{font-weight:700;font-size:19px}
+.play dd{color:var(--soft)}
+.play .try{margin:0;padding:0}
+
+.last{margin-top:clamp(80px,10vw,130px);padding:0;background:var(--mist);overflow:hidden}
+.last .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:end;padding-top:72px}
+.last .txt{padding-bottom:72px}
+.last ol{margin:24px 0 0;padding-left:1.3em;color:#4c524c;max-width:56ch}
+.last li+li{margin-top:8px}
+.last .btn.alt{box-shadow:none}
+.last img{width:min(330px,100%);justify-self:end;display:block;margin-bottom:-14px}
+footer{padding:26px 0 40px;font-size:15px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media (max-width:1080px){#notes-win{width:48%}}
+@media (max-width:900px){
+  .hero,.priv,.studio,.play{grid-template-columns:1fr}
+  .hero{padding-top:14px}
+  .ways{grid-template-columns:1fr;border:0}
+  .ways>div,.ways>div+div{padding:20px 0 14px;border:0;border-top:1px solid var(--line)}
+  .rail,.rail.five{grid-template-columns:repeat(3,1fr)}
+  .spec{grid-template-columns:1fr 1fr;gap:20px}
+  #notes-win{left:3%;width:min(430px,62%)}
+  #studio-win{right:3%}
+}
+@media (max-width:700px){
+  body{font-size:16px}
+  .wrap{width:calc(100% - 40px)}
+  nav{gap:18px}nav .opt{display:none}
+  .desk{width:calc(100% - 16px)}
+  #stage{height:760px}
+  .menubar .opt,.side,.dock hr{display:none}
+  #studio-win{left:10px;right:10px;width:auto;top:40px}
+  .dots{gap:4px}
+  #notes-win{left:10px;width:calc(100% - 20px);top:356px;height:210px;grid-template-columns:1fr}
+  #notes-win .bar{background:#fff}
+  .dock{display:grid;grid-template-columns:repeat(4,1fr);width:calc(100% - 20px);bottom:10px}
+  .dock button{width:auto}
+  #call{grid-template:1.4fr 1fr/1fr;padding-bottom:180px}
+  #call .others{grid-template:1fr/1fr 1fr}
+  #call .leave{bottom:172px}
+  .pace{grid-template-columns:1fr}
+  .pace>div{display:grid;grid-template-columns:110px 1fr;column-gap:18px;padding:16px 20px}
+  .pace>div+div{border-left:0;border-top:1px solid #d3dad4}
+  .pace img{height:84px;grid-row:1/4;margin:0}
+  .play dl>div{grid-template-columns:1fr auto;gap:2px 16px}
+  .play dd:nth-of-type(1){grid-column:1/-1;grid-row:2}
+  .last .wrap{grid-template-columns:1fr;gap:0}
+  .last .txt{padding-bottom:20px}
+  .last img{width:210px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="cats" aria-hidden="true"></div>
+
+<header class="wrap">
+  <div class="brand"><img src="mofu-icon-clean.svg" alt=""><img src="mofu-logo-light.svg" alt="Mofu"></div>
+  <nav>
+    <a class="opt" href="#light">Performance</a>
+    <a class="opt" href="#private">Privacy</a>
+    <a class="opt" href="#studio">Studio</a>
+    <a href="https://github.com/Lysprd/mofu">GitHub</a>
+    <a href="#download">Download</a>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <h1>A small cat for your desktop.</h1>
+  <div>
+    <p>Mofu follows your cursor, purrs when you stroke it, and falls asleep when you stop. When you need the whole screen, it moves out of the way.</p>
+    <div class="get">
+      <a class="btn" href="https://github.com/Lysprd/mofu/releases/latest">Download for macOS</a>
+      <a class="btn alt" href="https://github.com/Lysprd/mofu/releases/latest">Windows x64</a>
+    </div>
+  </div>
+</div>
+
+<div class="desk">
+  <div id="stage" role="group" aria-label="Interactive desktop with Mofu">
+    <svg class="wall" viewBox="0 0 1280 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path fill="#eef0ec" d="M0 0h1280v700H0z"/><circle cx="742" cy="262" r="74" fill="#e4ddcf"/>
+      <path fill="#e2e7e2" d="M0 372C160 262 300 268 452 350S760 452 930 356s250-104 350-62v406H0z"/>
+      <path fill="#d3dbd4" d="M0 470c140-54 300-40 470 28s330 44 470-26 240-70 340-36v264H0z"/>
+      <path fill="#c0cbc2" d="M0 590c190-72 380-60 590-8s420 30 690-54v172H0z"/>
+      <path d="m560 214c7-5 6 2 14 1m14-22c7-5 6 2 14 1m12 24c7-5 6 2 14 1" fill="none" stroke="#8d938c" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+
+    <div class="menubar">
+      <b id="app-name">Studio</b><span class="opt">File</span><span class="opt">Edit</span><span class="opt">View</span><span class="opt">Window</span>
+      <span class="r"><span id="rate" title="How often Mofu is redrawn right now"></span><img src="mofu-icon-clean.svg" alt=""><span id="clock"></span></span>
+    </div>
+
+    <div class="win" id="notes-win" data-app="Notes">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="side">
+        <button data-note="today">Today</button>
+        <button data-note="kyoto">Kyoto, in March</button>
+        <button data-note="soup">Miso soup</button>
+      </div>
+      <div id="note" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Note"></div>
+    </div>
+
+    <div class="win front" id="studio-win" data-app="Studio">
+      <div class="bar"><i></i><i></i><i></i><span>Studio</span></div>
+      <div class="rows">
+        <div class="row"><span>Coat</span><div class="dots" id="coats"></div></div>
+        <div class="row"><span>Eyes</span><div class="dots" id="eyes"></div></div>
+        <div class="row"><span>Pattern</span><div class="chips" id="patterns"></div></div>
+        <div class="row"><span>Wearing</span><div class="chips" id="wear"></div></div>
+        <div class="pair"><button class="mini dark" data-act="surprise">Surprise</button><button class="mini" data-act="code">Copy code</button></div>
+      </div>
+    </div>
+
+    <img id="still" src="cats/idle.webp" alt="Mofu, a black cat with amber eyes and a red collar">
+    <svg id="fish" viewBox="0 0 34 24" hidden aria-hidden="true"><g stroke="#fffdf8" stroke-width="3" stroke-linejoin="round" fill="#e89e4f"><ellipse cx="20" cy="12" rx="10" ry="7"/><path d="M11 12 2 6l2 6-2 6z"/></g><path fill="#e89e4f" d="M11 12 2 6l2 6-2 6zM10 12a10 7 0 0 0 20 0 10 7 0 0 0-20 0"/><circle cx="24.4" cy="10.6" r="1.4" fill="#2e241f"/></svg>
+    <svg id="yarn" viewBox="0 0 40 40" hidden aria-label="Yarn ball"><circle cx="20" cy="20" r="18.5" fill="#fffdf8"/><circle cx="20" cy="20" r="16" fill="#d9507f"/><g fill="none" stroke="#f08fb0" stroke-width="1.9" stroke-linecap="round"><path d="M7 14c9-5 18-3 26 6M5.500 20c10-4 18 0 24 9M8 27c6-2 11 0 15 7M17 5c8 2 14 7 17 15M12 7c-1 8 1 19 7 27"/></g></svg>
+    <div id="laser" hidden></div>
+    <div id="pill" hidden>Focus 25:00</div>
+
+    <div id="call" hidden>
+      <div style="--b:#5d6e64"><svg viewBox="0 0 120 100" aria-hidden="true"><path fill="#cfd8d1" d="M12 100c2-30 20-40 48-40s46 10 48 40z"/><circle cx="60" cy="34" r="25" fill="#e8d6c0"/><path fill="#37332f" d="M33 38C30 12 46 4 61 5s30 8 26 33c-6-12-14-17-22-18-10 6-24 5-32 18z"/></svg><span>Hana</span></div>
+      <div class="others">
+        <div style="--b:#8a7468"><svg viewBox="0 0 120 100" aria-hidden="true"><path fill="#33363d" d="M12 100c2-30 20-40 48-40s46 10 48 40z"/><circle cx="60" cy="34" r="25" fill="#d8b592"/><path fill="#5b4334" d="M35 30C34 8 88 4 86 32 76 22 50 20 35 30z"/></svg><span>Theo</span></div>
+        <div style="--b:#4d5361"><svg viewBox="0 0 120 100" aria-hidden="true"><path fill="#c79a5b" d="M12 100c2-30 20-40 48-40s46 10 48 40z"/><circle cx="60" cy="34" r="25" fill="#f0dcc8"/><path fill="#8d4a35" d="M34 62C24 20 40 6 60 6s37 14 27 56c-2-20-6-34-16-40-10 6-28 6-33 14-2 6-3 14-4 26z"/></svg><span>You</span></div>
+      </div>
+      <button class="leave" data-act="call">Leave call</button>
+    </div>
+
+    <div class="dock" role="toolbar" aria-label="Play with Mofu">
+      <button data-act="fish"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#fbf1e2"/><path fill="#e89e4f" d="M12 17 5 11.500 6.500 17 5 22.500zM11 17c2-7 13-8 17.500 0C24 25 13 24 11 17"/><circle cx="23.500" cy="15.500" r="1.300" fill="#2e241f"/></svg>Treat</button>
+      <button data-act="yarn"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f8e6ec"/><circle cx="17" cy="17" r="10" fill="#d9507f"/><path fill="none" stroke="#f08fb0" stroke-width="1.500" stroke-linecap="round" d="M9 13c6-3 12-1 16 5M8 18c6-2 11 1 14 6M15 8c6 1 10 5 11 10"/></svg>Yarn</button>
+      <button data-act="laser"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#2a2b31"/><path stroke="#8b8d96" stroke-width="4.500" stroke-linecap="round" d="m8 26 6-6"/><path stroke="#ff5a5e" stroke-width="1.300" d="m16 18 7-7"/><circle cx="24.500" cy="9.500" r="3" fill="#ff383d"/></svg>Laser</button>
+      <hr>
+      <button data-act="perch"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e3e9e4"/><rect x="6" y="17" width="22" height="11" rx="2.500" fill="#fff" stroke="#6d7a70" stroke-width="1.400"/><path stroke="#6d7a70" stroke-width="1.400" d="M6 20.500h22"/><path fill="#1f2024" d="M17 17c-.5-3 .3-4.500.8-9l2.400 2.600h2.200L24.700 8c.6 4 1.300 6 .8 9z"/></svg>Perch</button>
+      <button data-act="focus"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1f2024"/><circle cx="17" cy="18" r="8.500" fill="none" stroke="#f8f7f4" stroke-width="1.800"/><path stroke="#ffcf56" stroke-width="2" stroke-linecap="round" d="M17 18v-5M14.500 6.500h5"/></svg>Focus</button>
+      <button data-act="call"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#dbe7de"/><rect x="6.500" y="11" width="14" height="12" rx="3" fill="#4f7a5d"/><path fill="#4f7a5d" d="m22 16 5.500-3.500v9L22 18z"/></svg>Call</button>
+      <hr>
+      <button data-act="duo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#efede7"/><path fill="#d9c5a1" d="M16 25c-1-5 .2-8 1-14l3.300 4h3.400L27 11c.8 6 2 9 1 14z"/><path fill="#1f2024" d="M6 25c-1-5 .2-8 1-14l3.300 4h3.400L17 11c.8 6 2 9 1 14z"/><path stroke="#ffcf56" stroke-width="2.200" stroke-linecap="round" d="M9.700 20h.1m4.500 0h.1"/></svg>Duo</button>
+      <button data-act="sound"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ece7f0"/><path fill="#5c5169" d="M8 14.500h4l5-4v13l-5-4H8z"/><path fill="none" stroke="#5c5169" stroke-width="1.800" stroke-linecap="round" d="M20.500 14c1.500 2 1.500 4 0 6M23.700 11.500c3 3.500 3 7.500 0 11"/></svg>Purr</button>
+    </div>
+  </div>
+  <p id="status" role="status">This is the app’s own engine, running in your browser. Move your cursor, or stroke Mofu slowly.</p>
+</div>
+
+<section class="wrap">
+  <h2>It knows when to move over</h2>
+  <p class="lede">A desktop pet is only good company if it never covers the thing you’re reading.</p>
+  <div class="ways">
+    <div><h3>Calls and full screen</h3><p>Start a call or open a full-screen video and Mofu goes to the corner. It comes back when you’re done.</p><button class="try" data-demo="call">Join a call</button></div>
+    <div><h3>A seat on your window</h3><p>With Window Perch on, Mofu sits along the top edge of whatever you’re working in, and follows the window when it moves.</p><button class="try" data-demo="perch">Try the perch</button></div>
+    <div><h3>Focus, 25 + 5</h3><p>Mofu settles in the corner you choose and keeps time in silence. Hover for the timer. When it stretches, take five minutes.</p><button class="try" data-demo="focus">Start a session</button></div>
+  </div>
+</section>
+
+<section class="wrap" id="light">
+  <h2>Light enough to leave running</h2>
+  <p class="lede">The engine is written in Rust and slows down with the cat. A sleeping Mofu is redrawn ten times a second.</p>
+  <div class="pace">
+    <div><img src="cats/walk.webp" alt="Mofu running"><div class="ticks" style="--g:4px"></div><strong>120 Hz</strong><span>Moving, on displays that support it</span></div>
+    <div><img src="cats/idle.webp" alt="Mofu sitting"><div class="ticks" style="--g:16px"></div><strong>30 Hz</strong><span>Sitting still</span></div>
+    <div><img src="cats/sleep.webp" alt="Mofu asleep"><div class="ticks" style="--g:48px"></div><strong>10 Hz</strong><span>Asleep</span></div>
+  </div>
+  <dl class="spec">
+    <div><dt>on macOS</dt><dd>2.9 MB</dd></div>
+    <div><dt>on Windows, zipped</dt><dd>1.5 MB</dd></div>
+    <div><dt>of memory</dt><dd>~39 MB</dd></div>
+    <div><dt>per frame, on Apple Silicon</dt><dd>0.62 ms</dd></div>
+  </dl>
+</section>
+
+<section class="wrap priv" id="private">
+  <div><h2>Nothing leaves your computer</h2><p class="lede">Mofu has no account, no telemetry and no network code. Your settings stay on your disk.</p></div>
+  <div><h3>What it uses</h3><ul><li>Cursor position, clicks and scrolling</li><li>The name of the app in front, and where its window is</li><li>Battery level, to rest sooner when it’s low</li></ul></div>
+  <div><h3>What it never reads</h3><ul><li>Your keystrokes</li><li>What’s on your screen</li><li>Window titles, messages or browser tabs</li></ul></div>
+</section>
+
+<section class="wrap">
+  <h2>Six things to wear</h2>
+  <p class="lede">Each one is modelled in 3D and moves with the cat. Pick one and Mofu puts it on.</p>
+  <div class="rail">
+    <button data-wear="1"><img src="cats/jiji.webp" alt="" loading="lazy">Jiji collar</button>
+    <button data-wear="2"><img src="cats/scarf.webp" alt="" loading="lazy">Knitted scarf</button>
+    <button data-wear="3"><img src="cats/leaf.webp" alt="" loading="lazy">Totoro leaf</button>
+    <button data-wear="4"><img src="cats/beret.webp" alt="" loading="lazy">Felt beret</button>
+    <button data-wear="5"><img src="cats/tangerine.webp" alt="" loading="lazy">Winter tangerine</button>
+    <button data-wear="6"><img src="cats/glasses.webp" alt="" loading="lazy">Brass glasses</button>
+  </div>
+</section>
+
+<section class="wrap" id="studio">
+  <div class="studio">
+    <div>
+      <h2>Make it your cat</h2>
+      <p class="lede">The Studio sets coat, pattern, eyes, ears, tail and temperament, with a live preview.</p>
+      <p class="lede">Every cat fits in a <code>MOFU-…</code> code. Send it to a friend and they paste it in. No server involved.</p>
+    </div>
+    <figure><img src="Mofu-1.3-studio.png" width="1640" height="1200" alt="The Mofu Studio: coat and eye colours, patterns, accessories and size, next to a live preview" loading="lazy"><figcaption>Shown in English. Version 1.3 ships with a French interface.</figcaption></figure>
+  </div>
+  <div class="rail five">
+    <button data-preset="Nori"><img src="cats/nori.webp" alt="" loading="lazy">Nori</button>
+    <button data-preset="Mochi"><img src="cats/mochi.webp" alt="" loading="lazy">Mochi</button>
+    <button data-preset="Yuzu"><img src="cats/yuzu.webp" alt="" loading="lazy">Yuzu</button>
+    <button data-preset="Pêche"><img src="cats/peche.webp" alt="" loading="lazy">Pêche</button>
+    <button data-preset="Sésame"><img src="cats/sesame.webp" alt="" loading="lazy">Sésame</button>
+  </div>
+</section>
+
+<section class="wrap play">
+  <h2>When you want a break</h2>
+  <dl>
+    <div><dt>Fish treat</dt><dd>Mofu trots over and eats it in three bites.</dd><dd><button class="try" data-demo="fish">Drop one</button></dd></div>
+    <div><dt>Yarn ball</dt><dd>Throw it across the screen. It gets chased.</dd><dd><button class="try" data-demo="yarn">Throw it</button></dd></div>
+    <div><dt>Laser</dt><dd>A soft red dot in place of your cursor.</dd><dd><button class="try" data-demo="laser">Point it</button></dd></div>
+    <div><dt>Duo Mode</dt><dd>A second cat, for company.</dd><dd><button class="try" data-demo="duo">Add a cat</button></dd></div>
+    <div><dt>Purring</dt><dd>Synthesised on your machine when you stroke Mofu. Off by default.</dd><dd><button class="try" data-demo="sound">Listen</button></dd></div>
+  </dl>
+</section>
+
+<section class="last" id="download">
+  <div class="wrap">
+    <div class="txt">
+      <h2>Take Mofu home</h2>
+      <div class="get">
+        <a class="btn" href="https://github.com/Lysprd/mofu/releases/latest">Download for macOS</a>
+        <a class="btn alt" href="https://github.com/Lysprd/mofu/releases/latest">Windows x64</a>
+      </div>
+      <ol>
+        <li>On a Mac with Apple Silicon, open the .dmg and drag Mofu to Applications. The first time, right-click it and choose Open.</li>
+        <li>On Windows, unzip the folder and run Mofu.exe.</li>
+      </ol>
+    </div>
+    <img src="cats/idle.webp" alt="" loading="lazy">
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Mofu 1.3 by Lysprd. Procedural foundations adapted from PawCursor (MIT).</span><a href="https://github.com/Lysprd/mofu">Source on GitHub</a></div></footer>
+
+<script src="mofu-engine.js"></script>
+<script src="mofu-site.js"></script>
+</body>
+</html>

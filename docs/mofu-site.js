@@ -1,10 +1,11 @@
-// Mofu on the web: the desktop app's Rust engine (mofu-engine.js, WebAssembly) driven by this page.
+// Mofu on the web: the desktop app's Rust engine (mofu-engine.js, WebAssembly), loose on the whole page.
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const stage = $('#stage'), layer = $('#cats'), pill = $('#pill'), fish = $('#fish'), yarn = $('#yarn'), laser = $('#laser');
-  const still = $('#still'), status = $('#status'), call = $('#call'), rate = $('#rate');
+  const call = $('#call'), rate = $('#rate'), bubble = $('#bubble'), panel = $('#panel'), thread = $('#thread-path'), pupils = $('#pupils');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const small = () => innerWidth < 700, SIZE = () => small() ? 108 : 172;
 
   // Same values as the app: cat.go and profiles.go.
   const COATS = [0x070709, 0xe6d6b9, 0xb65a39, 0x444956, 0xb07982, 0x617361, 0x433049];
@@ -25,16 +26,24 @@
 
   let mode = 'follow';   // follow | perch | focus | call
   let toy = null;        // fish | yarn | laser
-  let duo = false, sound = false;
+  let duo = false, sound = true;
   let engine = null, cats = [];
   let pointer = { x: 0, y: 0, touched: false }, client = null, held = false, press = false;
-  let activeWin = $('#studio-win'), focusEnd = 0;
-  let treat = null, ball = null, dot = null;
+  let focusEnd = 0, treat = null, queue = 0, ball = null, dot = null, over = null, stay = null;
 
   const show = (el, on) => el.toggleAttribute('hidden', !on);   // SVG elements have no .hidden
   const feet = c => c.y + 39 * c.size / 136;
-  const say = t => { status.textContent = t; };
   const box = el => { const r = el.getBoundingClientRect(); return { l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY, w: r.width, h: r.height }; };
+  const view = () => ({ l: scrollX, t: scrollY, r: scrollX + document.documentElement.clientWidth, b: scrollY + innerHeight, w: document.documentElement.clientWidth, h: innerHeight });
+
+  // Mofu speaks in a paper bubble rather than a status line.
+  let hush = 0;
+  function say(text, s = 2.8) {
+    bubble.firstElementChild.textContent = text;
+    bubble.classList.remove('on'); void bubble.offsetWidth; bubble.classList.add('on');
+    bubble.w = bubble.offsetWidth; bubble.h = bubble.offsetHeight;
+    clearTimeout(hush); hush = setTimeout(() => bubble.classList.remove('on'), s * 1000);
+  }
 
   // ---------- Engine ----------
   async function boot() {
@@ -54,8 +63,8 @@
     canvas.width = canvas.height = n;
     layer.append(canvas);
     const ctx = canvas.getContext('2d');
-    const cat = { x: from ? from.x : pointer.x, y: from ? from.y : pointer.y, dx: 0, dy: 0, size: 150, cmd: 0, hit: null, h: null, asleep: false, purrAt: -9, canvas };
-        cat.step = (t, target, act) => {
+    const cat = { x: from ? from.x : pointer.x, y: from ? from.y : pointer.y, dx: 0, dy: 0, size: SIZE(), cmd: 0, hit: null, h: null, asleep: false, purrAt: -9, canvas };
+    cat.step = (t, target, act) => {
       const l = getLook(), st = l.style, unit = cat.size / 136;
       const q = new Float64Array(x.memory.buffer, req, 30);
       q.fill(0);
@@ -76,7 +85,7 @@
       const side = 180 * unit;
       canvas.style.width = canvas.style.height = side + 'px';
       canvas.style.transform = `translate3d(${(cat.x - side / 2).toFixed(2)}px,${(cat.y - side / 2).toFixed(2)}px,0)`;
-      if (sound && h[4] > .35 && t - cat.purrAt > 2.4) { cat.purrAt = t; purr(); }
+      if (h[4] > .35 && t - cat.purrAt > 2.4) { cat.purrAt = t; purr(); }
     };
     cat.free = () => { x.mofu_engine_free(ptr); canvas.remove(); };
     return cat;
@@ -129,11 +138,11 @@
   }
   function oval(c, x, y, a, b) { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); }
 
-  // The app's purr, synthesised the same way (writePurr in live.go).
+  // ---------- Sound: everything is synthesised, nothing plays before a first click ----------
   let audio, purrBuf;
   function purr() {
-    audio ||= new AudioContext();
-    if (!purrBuf) {
+    if (!sound || !audio) return;
+    if (!purrBuf) {   // same recipe as writePurr in live.go
       purrBuf = audio.createBuffer(1, 20400, 24000);
       const d = purrBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) {
@@ -143,185 +152,332 @@
     }
     const s = audio.createBufferSource(); s.buffer = purrBuf; s.connect(audio.destination); s.start();
   }
+  // A small wooden key: a fundamental and its fourth harmonic, both dying fast.
+  function note(f, len = .5, vol = .11, to = f) {
+    if (!sound || !audio) return;
+    const t = audio.currentTime;
+    for (const [m, v, l] of [[1, vol, len], [4, vol * .3, len * .25]]) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.setValueAtTime(f * m, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to * m, t + l * .5);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + l);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + l + .02);
+    }
+  }
+  const pop = () => note(420, .13, .08, 640);
+  const SCALE = [392, 440, 523.25, 587.33, 659.25, 783.99];
+
+  // ---------- Springs: letters squash, hanging things swing ----------
+  const springs = [];
+  function spring(el, kind, tone) { const s = { el, kind, tone, a: 0, v: 0, q: 0, w: 0, on: false, live: false }; springs.push(s); return s; }
+  const letters = $$('#word g').map((g, i) => spring(g, 'letter', SCALE[i]));
+  spring($('#chime'), 'swing', 1174.66);
+  $$('.peg').forEach((p, i) => spring(p, 'swing', SCALE[i]));
+  function measure() { for (const s of springs) { const b = box(s.el); if (s.live && s.b) continue; s.b = b; } }
+  const kick = (s, a, q = 0) => { if (reduced) return; s.v = clamp(s.v + a, -420, 420); s.w = clamp(s.w + q, -9, 9); s.live = true; };
+  function ring(s) {
+    kick(s, (Math.random() < .5 ? -1 : 1) * (s.kind === 'swing' ? 150 : 40), -5.500);
+    note(s.tone, s.kind === 'swing' ? 1.1 : .6);
+  }
+  function wobble(dt) {
+    for (const s of springs) {
+      if (!s.live) continue;
+      for (let i = 0; i < 2; i++) {
+        const h = dt / 2, k = s.kind === 'swing' ? 38 : 170, c = s.kind === 'swing' ? 2.100 : 9;
+        s.v += (-k * s.a - c * s.v) * h; s.a += s.v * h;
+        s.w += (-260 * s.q - 11 * s.w) * h; s.q += s.w * h;
+      }
+      const still = Math.abs(s.a) < .03 && Math.abs(s.v) < .3 && Math.abs(s.q) < .0008 && Math.abs(s.w) < .02;
+      if (still) { s.a = s.v = s.q = s.w = 0; s.live = false; }
+      if (s.kind === 'swing') s.el.style.rotate = s.a.toFixed(2) + 'deg';
+      else { const y = clamp(1 + s.q, .7, 1.3); s.el.style.transform = `skewX(${(-clamp(s.a, -14, 14)).toFixed(2)}deg) scale(${(1 / y).toFixed(4)},${y.toFixed(4)})`; }
+    }
+  }
+  const hits = (s, x, y, m = 0) => s.b && x > s.b.l - m && x < s.b.r + m && y > s.b.t - m && y < s.b.b + m;
+  // Whatever brushes past, cursor or cat, pushes.
+  function brush(x, y, vx, cat) {
+    for (const s of springs) {
+      const on = hits(s, x, y, cat ? 0 : 4);
+      if (on && Math.abs(vx) > 60) kick(s, clamp(-vx * (s.kind === 'swing' ? .05 : .03), -45, 45) * (s.kind === 'letter' ? -1 : 1));
+      if (!cat && s.kind === 'swing' && s.tone > 1000 && on && !s.on && Math.abs(vx) > 200) note(s.tone, 1.2, .05);
+      if (!cat) s.on = on;
+    }
+  }
+
+  // ---------- Ink paw prints ----------
+  const prints = Array.from({ length: reduced ? 0 : 26 }, () => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    p.setAttribute('viewBox', '0 0 20 20');
+    p.innerHTML = '<ellipse cx="10" cy="13.500" rx="5" ry="4.200"/><circle cx="3.500" cy="8" r="2"/><circle cx="7.700" cy="4.500" r="2.100"/><circle cx="12.300" cy="4.500" r="2.100"/><circle cx="16.500" cy="8" r="2"/>';
+    $('#prints').append(p); return p;
+  });
+  let printI = 0, night = Infinity;
+  function stamp(cat) {
+    const x = cat.x, y = feet(cat) - 6, p = cat.print ||= { x, y, side: 1 }, d = Math.hypot(x - p.x, y - p.y);
+    if (d > 400) { cat.print = null; return; }
+    if (d < 30 || !prints.length) return;
+    const a = Math.atan2(y - p.y, x - p.x), el = prints[printI++ % prints.length];
+    p.side *= -1; p.x = x; p.y = y;
+    el.style.transform = `translate(${x - 7 - Math.sin(a) * 7 * p.side}px,${y - 7 + Math.cos(a) * 7 * p.side}px) rotate(${a + Math.PI / 2}rad)`;
+    el.setAttribute('class', y > night ? 'pale' : ''); void el.getBoundingClientRect(); el.classList.add('on');
+  }
 
   // ---------- Where the cat wants to be ----------
-  const inside = (p, b, m = 0) => p.x > b.l - m && p.x < b.r + m && p.y > b.t - m && p.y < b.b + m;
-  const corner = s => ({ x: s.r - 62, y: s.b - (s.w < 700 ? 190 : 34) });
+  const floor = v => v.b - (small() ? 104 : 118);
+  const pinned = () => mode === 'focus';
+  const corner = v => mode === 'call' ? (s => ({ x: s.r - 74, y: s.b - 34 }))(box(stage)) : { x: v.r - (small() ? 52 : 86), y: v.b - (small() ? 96 : 34) };
+  const ledges = $$('[data-perch]');
+  function tops(v) {
+    return ledges.filter(e => mode !== 'call' || !stage.contains(e)).map(e => ({ e, ...box(e) }))
+      .filter(b => b.w && b.t > v.t + 90 && b.t < v.b - 130 && b.r > v.l + 40 && b.l < v.r - 40);
+  }
+  function ledge(v) {
+    let best = null, score = 1e9;
+    for (const b of tops(v)) {
+      const m = Math.min(34, b.w / 3), x = clamp(pointer.x, Math.max(b.l + m, v.l + 40), Math.min(b.r - m, v.r - 40));
+      const d = Math.hypot(pointer.x - x, (pointer.y - b.t) * 1.2);
+      if (d < score) { score = d; best = { x, y: b.t + 4 }; }
+    }
+    return best;
+  }
 
-  function target(s, dt, t) {
+  function drop(v) {
+    const c = cats[0], right = c.x < (v.l + v.r) / 2, far = Math.min(320, v.w * .5) * (.8 + Math.random() * .4);
+    const top = v.t + (small() ? 180 : 190);
+    treat = { x: clamp(c.x + (right ? far : -far), v.l + 60, v.r - 60), y: clamp(feet(c) + (Math.random() - .4) * 200, top, floor(v) - 20), lx: c.x, ly: c.y, t: performance.now() / 1000 };
+    fish.style.cssText = `left:${treat.x - 31}px;top:${treat.y - 22}px`;
+    show(fish, true); fish.classList.remove('drop'); void fish.getBoundingClientRect(); fish.classList.add('drop');
+    setTimeout(() => note(180, .18, .12, 90), 380);
+  }
+
+  function target(v, dt, t) {
     const cat = cats[0];
-    if (mode === 'focus' || mode === 'call') return corner(s);
+    if (mode === 'focus' || mode === 'call') return corner(v);
     if (treat) {
       if (!treat.eat) {
-        const dx = treat.x - treat.lx, dy = treat.y - treat.ly, d = Math.hypot(dx, dy), step = Math.min(d, 260 * dt);
+        const dx = treat.x - treat.lx, dy = treat.y - treat.ly, d = Math.hypot(dx, dy), step = Math.min(d, 300 * dt);
         if (d > 1) { treat.lx += dx / d * step; treat.ly += dy / d * step; }
-        if (Math.hypot(cat.x - treat.x, feet(cat) - treat.y) < cat.size * .3 || t - treat.t > 9) { treat.eat = t; cat.cmd = 5; }
+        if (t - treat.t > .7 && (Math.hypot(cat.x - treat.x, feet(cat) - treat.y) < cat.size * .3 || t - treat.t > 9)) { treat.eat = t; cat.cmd = 5; fish.classList.remove('drop'); }
       } else {
-        const p = (t - treat.eat) / 1.55, k = p < .33 ? .86 : p < .66 ? .66 : .45;
+        const p = (t - treat.eat) / 1.55, k = p < .33 ? .86 : p < .66 ? .66 : .45, bite = p * 3 | 0;
+        if (bite !== treat.bite && bite < 3) { treat.bite = bite; note(300 - bite * 40, .08, .1, 160); }
         fish.style.opacity = p > .66 ? clamp(1 - (p - .66) / .34, 0, 1) : 1;
         fish.style.scale = k; fish.style.translate = `0 ${Math.sin(p * 24) * 1.6}px`;
-        if (p >= 1) { treat = null; show(fish, false); toy = null; paint(); say('All gone. Mofu is purring.'); }
+        if (p >= 1) {
+          treat = null; show(fish, false); purr();
+          if (queue > 0) { queue--; drop(v); } else { toy = null; paint(); say('Three bites. Another?'); }
+        }
       }
       if (treat) return { x: treat.lx, y: treat.ly, gap: 20 };
     }
     if (toy === 'yarn' && ball) return { x: ball.x, y: ball.y };
     if (toy === 'laser' && dot) return dot;
-    if (mode === 'perch') { const w = box(activeWin); return { x: w.r - 96, y: w.t + 4 }; }
+    if (mode === 'perch') return ledge(v) || pointer;
+    if (stay) { if (t < stay.until) return stay; stay = null; }
+    // Over the toy box, Mofu sits on its edge instead of covering the buttons.
+    if (over && client && !over.hidden) return { x: pointer.x, y: box(over).t + 4 };
     return pointer;
   }
 
-  function toys(s, dt) {
+  const wool = [];
+  function toys(v, dt) {
     if (toy === 'yarn' && ball) {
       if (!ball.grab) {
         const c = cats[0], d = Math.hypot(ball.x - c.x, ball.y - feet(c));
-        if (d < c.size * .5 && performance.now() - ball.at > 900) {
+        if (d < c.size * .5 && performance.now() - ball.at > 700) {
           ball.at = performance.now();
-          const a = Math.atan2(ball.y - feet(c), ball.x - c.x) + (Math.random() - .5) * 1.2, v = 260 + Math.random() * 240;
-          ball.vx = Math.cos(a) * v; ball.vy = Math.sin(a) * v * .7;
+          const a = Math.atan2(ball.y - feet(c), ball.x - c.x) + (Math.random() - .5) * 1.2, k = 420 + Math.random() * 420;
+          ball.vx = Math.cos(a) * k; ball.vy = Math.sin(a) * k * .8; note(240, .1, .07, 330);
         }
         ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-        const f = Math.exp(-1.5 * dt); ball.vx *= f; ball.vy *= f;
-        const l = s.l + 40, r = s.r - 40, u = s.t + 70, b = s.b - (s.w < 700 ? 190 : 110);
-        if (ball.x < l || ball.x > r) { ball.vx *= -.8; ball.x = clamp(ball.x, l, r); }
-        if (ball.y < u || ball.y > b) { ball.vy *= -.8; ball.y = clamp(ball.y, u, b); }
+        const f = Math.exp(-1.3 * dt); ball.vx *= f; ball.vy *= f;
+        const l = v.l + 34, r = v.r - 34, u = v.t + 90, b = floor(v) - 10;
+        if (ball.x < l || ball.x > r) { ball.vx *= -.85; ball.x = clamp(ball.x, l, r); }
+        if (ball.y < u || ball.y > b) { ball.vy *= -.85; ball.y = clamp(ball.y, u, b); }
+        brush(ball.x, ball.y, ball.vx, true);
       }
-      ball.a += (ball.vx * dt) / 18;
-      yarn.style.transform = `translate(${ball.x - s.l - 20}px,${ball.y - s.t - 20}px) rotate(${ball.a}rad)`;
-    }
+      ball.a += (ball.vx * dt) / 26;
+      yarn.style.transform = `translate(${ball.x - 29}px,${ball.y - 29}px) rotate(${ball.a}rad)`;
+      const p = wool[wool.length - 1];
+      if (!p || Math.hypot(p.x - ball.x, p.y - ball.y) > 16) wool.push({ x: ball.x, y: ball.y });
+      if (wool.length > 46) wool.shift();
+    } else if (wool.length) wool.splice(0, 2);
+    if (wool.length > 2) {
+      let d = `M${wool[0].x - v.l} ${wool[0].y - v.t}`;
+      for (let i = 1; i < wool.length - 1; i++) d += `Q${(wool[i].x - v.l).toFixed(1)} ${(wool[i].y - v.t).toFixed(1)} ${((wool[i].x + wool[i + 1].x) / 2 - v.l).toFixed(1)} ${((wool[i].y + wool[i + 1].y) / 2 - v.t).toFixed(1)}`;
+      if (ball && toy === 'yarn') d += `L${ball.x - v.l} ${ball.y - v.t}`;
+      thread.setAttribute('d', d);
+    } else if (thread.hasAttribute('d')) thread.removeAttribute('d');
     if (toy === 'laser') {
       dot ||= { x: pointer.x, y: pointer.y, pace: 2.7 };
-      const k = Math.min(1, dt * 11), gx = clamp(pointer.x, s.l + 20, s.r - 20), gy = clamp(pointer.y, s.t + 40, s.b - 20);
-      dot.x += (gx - dot.x) * k; dot.y += (gy - dot.y) * k;
-      laser.style.transform = `translate(${dot.x - s.l - 9}px,${dot.y - s.t - 9}px)`;
+      const k = Math.min(1, dt * 11);
+      dot.x += (clamp(pointer.x, v.l + 16, v.r - 16) - dot.x) * k; dot.y += (clamp(pointer.y, v.t + 16, v.b - 16) - dot.y) * k;
+      laser.style.transform = `translate(${dot.x - 12}px,${dot.y - 12}px)`;
     }
   }
 
-  // Until someone takes the pointer, Mofu strolls around the desktop alone.
-  let strollAt = 0, strollI = 0;
-  const STROLL = [[.52, .34], [.42, .7], [.2, .74], [.55, .6], [.62, .3]];
-  function stroll(s, t) {
+  // Until someone takes the pointer, Mofu hops from ledge to ledge: letters, windows, the moon.
+  let strollAt = 0, strollLast = null, seen = 0, lastTouch = 0;
+  function stroll(v, t) {
+    const lost = pointer.y < v.t - 60 || pointer.y > v.b + 60;
+    if (pointer.touched && !client && (lost || t - lastTouch > 7)) pointer.touched = false;
+    if (lost && !pointer.touched && (!pointer.goal || pointer.goal.y < v.t - 60 || pointer.goal.y > v.b + 60)) { strollAt = 0; pointer.y = clamp(pointer.y, v.t, v.b); }
     if (pointer.touched || reduced || t < strollAt) return;
-    strollAt = t + 4.2;
-    const [a, b] = STROLL[strollI++ % STROLL.length];
-    pointer.goal = { x: s.l + s.w * a, y: s.t + s.h * b };
+    const all = tops(v), some = all.filter(b => b.e !== strollLast && (seen || !letters[0] || b.e !== letters[0].el));
+    strollAt = t + (small() ? 4.200 : 3.200);
+    const b = seen === 0 && letters[3] && all.find(q => q.e === letters[3].el) || some[Math.random() * some.length | 0];
+    seen++;
+    strollLast = b ? b.e : null;
+    const m = b ? Math.min(40, b.w / 2.500) : 0;
+    pointer.goal = b ? { x: clamp(b.l + m + Math.random() * (b.w - 2 * m), v.l + 50, v.r - 50), y: b.t + 4 }
+      : { x: v.l + v.w * (.2 + Math.random() * .6), y: v.t + v.h * (.35 + Math.random() * .35) };
   }
 
   // ---------- Loop: 30 Hz at rest, 10 Hz asleep, like the app ----------
-  let last = 0, drawn = 0, idleAt = 0, lastT = { x: 0, y: 0 }, frames = 0, hzAt = 0, wasHeld = false;
+  let last = 0, drawn = 0, idleAt = 0, lastT = { x: 0, y: 0 }, frames = 0, hzAt = 0, wasHeld = false, lastY = scrollY, landed = null, measured = -9;
   const trail = [];
   function loop(ms) {
     requestAnimationFrame(loop);
     const t = ms / 1000;
     if (document.hidden) { last = t; return; }
-    const s = box(stage);
-    const dt = clamp(t - last, .001, .06); last = t;
+    const v = view(), dt = clamp(t - last, .001, .06), roll = scrollY - lastY; last = t; lastY = scrollY;
+    if (t - measured > 1.500) { measured = t; measure(); night = box($('.night')).t; }
+    if (Math.abs(roll) > 3) for (const s of springs) if (s.kind === 'swing' && s.b && s.b.b > v.t && s.b.t < v.b) kick(s, clamp(roll * .5, -26, 26) * (s.tone % 2 > 1 ? 1 : -1));
+    wobble(dt);
     if (client) { pointer.x = client.x + scrollX; pointer.y = client.y + scrollY; }
-    stroll(s, t);
-    if (pointer.goal) { const k = 1 - Math.exp(-dt * 1.7); pointer.x += (pointer.goal.x - pointer.x) * k; pointer.y += (pointer.goal.y - pointer.y) * k; }
-    toys(s, dt);
-    const g = target(s, dt, t), cat = cats[0];
-    const free = g === pointer;
-    const size = inside(g, s, 40) ? (s.w < 700 ? 108 : 156) : 96;
+    stroll(v, t);
+    if (pointer.goal) { const k = 1 - Math.exp(-dt * 2.600); pointer.x += (pointer.goal.x - pointer.x) * k; pointer.y += (pointer.goal.y - pointer.y) * k; }
+    toys(v, dt);
+    const g = target(v, dt, t), cat = cats[0], free = g === pointer;
+    const size = SIZE() * (mode === 'focus' || mode === 'call' ? .78 : 1);
     if (Math.hypot(g.x - lastT.x, g.y - lastT.y) > .4 || held || press || cat.cmd || Math.abs(size - cat.size) > .5) idleAt = t;
     lastT = { x: g.x, y: g.y };
+    follow(cat, v);
     const tick = cat.asleep && t - idleAt > 4 ? .1 : t - idleAt > 1.8 ? 1 / 30 : 0;
-    if (t - drawn < tick - .004) return;
-    drawn = t; frames++;
-    if (t - hzAt > 1) { if (hzAt) rate.textContent = (cat.asleep ? 'asleep, ' : '') + Math.round(frames / (t - hzAt)) + ' Hz'; frames = 0; hzAt = t; }
+    if (t - drawn < tick - .004) { if (pinned() && roll) for (const c of cats) c.dy += roll; return; }
+    const step = t - drawn; drawn = t; frames++;
+    if (t - hzAt > 1) { if (hzAt) rate.textContent = Math.round(frames / (t - hzAt)); frames = 0; hzAt = t; }
     cat.size += (size - cat.size) * Math.min(1, dt * 9);
 
-    // Scrolled far away? Come in from the edge of the screen rather than from another chapter.
-    if (free && client && pointer.y > scrollY && pointer.y < scrollY + innerHeight) {
-      const lo = scrollY - 110, hi = scrollY + innerHeight + 110;
-      const m = cat.y < lo ? lo - cat.y : cat.y > hi ? hi - cat.y : 0;
-      if (Math.abs(m) > 1) { cat.dy += m; }
+    // In a corner Mofu is pinned to the screen. Otherwise it runs in from the edge if you scroll far away.
+    if (pinned()) { for (const c of cats) c.dy += roll; }
+    if (!treat && g.y > v.t - 60 && g.y < v.b + 60) {
+      const lo = v.t - 110, hi = v.b + 110, m = cat.y < lo ? lo - cat.y : cat.y > hi ? hi - cat.y : 0;
+      if (Math.abs(m) > 1) for (const c of cats) c.dy += m;
     }
     const drag = free && held && wasHeld && Math.hypot(pointer.x - held.x, pointer.y - held.y) > 5;
+    const bx = cat.x, by = cat.y;
     cat.step(t, g, { press: free && press, drag });
     wasHeld = !!held; press = false;
+    const vx = (cat.x - bx) / Math.max(step, .008), slow = Math.hypot(cat.x - bx, cat.y - by) / Math.max(step, .008) < 160;
+    brush(cat.x, feet(cat), vx, true); stamp(cat);
+    // Landing on a letter squashes it.
+    const on = letters.find(s => s.b && cat.x > s.b.l && cat.x < s.b.r && Math.abs(feet(cat) - s.b.t) < 30);
+    if (!on) landed = null; else if (slow && landed !== on) { landed = on; kick(on, 0, -3.500); }
 
     trail.push({ x: g.x, y: g.y, t });
     while (trail.length > 2 && t - trail[1].t > .5) trail.shift();
     if (cats[1]) {
-      const p = trail[0], away = mode === 'follow' ? 1 : 1.5;
+      const p = trail[0], away = mode === 'focus' || mode === 'call' ? 1.1 : 1, side = p.x - 130 < v.l + 30 ? -1 : 1;
       cats[1].size = cat.size * .86;
-      cats[1].step(t, { x: p.x - 124 * away, y: p.y + (mode === 'perch' ? 0 : 34) }, {});
+      cats[1].step(t, { x: p.x - 124 * away * side, y: p.y + (mode === 'perch' ? 0 : 34) }, {}); stamp(cats[1]);
     }
+  }
+  // Bubble, focus timer and the eyes in the corner, all looking at the cat.
+  function follow(cat, v) {
+    const head = cat.size * (cat.asleep ? .28 : .6);
+    let up = 0;
     if (mode === 'focus') {
-      const left = Math.max(0, Math.ceil(focusEnd - t)), txt = `Focus ${String(left / 60 | 0).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+      const left = Math.max(0, Math.ceil(focusEnd - performance.now() / 1000)), txt = `Focus ${String(left / 60 | 0).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
       if (pill.textContent !== txt) pill.textContent = txt;
-      pill.style.transform = `translate(${clamp(cat.x - s.l - 55, 8, s.w - 118)}px,${cat.y - s.t - (cat.asleep ? 44 : 96)}px)`;
+      pill.style.transform = `translate(${clamp(cat.x - 60, v.l + 8, v.r - 128)}px,${cat.y - head - 38}px)`; up = 40;
     }
+    if (bubble.w) {
+      const x = clamp(cat.x - bubble.w / 2, v.l + 10, v.r - bubble.w - 10), y = clamp(cat.y - head - bubble.h - 18 - up, v.t + 10, v.b - bubble.h - 100);
+      bubble.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      bubble.style.setProperty('--tail', clamp(cat.x - x, 22, bubble.w - 22).toFixed(0) + 'px');
+    }
+    if (v.t < 200) { const dx = cat.x - 90, dy = cat.y - 60, d = Math.hypot(dx, dy) || 1; pupils.setAttribute('transform', `translate(${(dx / d * 24).toFixed(1)} ${(dy / d * 24).toFixed(1)})`); }
   }
 
   // ---------- Actions ----------
   function setMode(m) {
     const was = mode;
     mode = mode === m ? 'follow' : m;
-    if (mode !== 'follow') { setToy(null); }
-    call.hidden = mode !== 'call';
-    pill.hidden = mode !== 'focus';
-    if (mode === 'focus') { focusEnd = performance.now() / 1000 + 1500; say('Focus: 25 minutes on, 5 off. Mofu waits in the corner and stays quiet.'); }
-    if (mode === 'call') say('Full-screen call. Mofu moves to the corner on its own.');
-    if (mode === 'perch') say('Perched on the front window. Drag the window and Mofu comes along.');
-    if (mode === 'follow') { if (was === 'focus') cats[0].cmd = 15; say(was === 'focus' ? 'Break time. A stretch first.' : 'Following your cursor.'); }
+    if (mode !== 'follow') setToy(null);
+    call.hidden = mode !== 'call'; pill.hidden = mode !== 'focus';
+    if (mode === 'focus') { focusEnd = performance.now() / 1000 + 1500; say('25 minutes. I’ll keep quiet.'); }
+    if (mode === 'call') say('You’re on a call. I’ll sit here.');
+    if (mode === 'perch') say('Ooh, ledges. Point at one.');
+    if (mode === 'follow' && was !== 'follow') { if (was === 'focus') cats[0].cmd = 12; say(was === 'focus' ? 'Stretch first.' : 'Where to?'); }
     paint();
   }
   function setToy(k) {
     toy = toy === k ? null : k;
     if (toy && mode !== 'follow') { mode = 'follow'; call.hidden = pill.hidden = true; }
-    treat = null; show(fish, toy === 'fish'); show(yarn, toy === 'yarn'); show(laser, toy === 'laser');
-    stage.classList.toggle('lasering', toy === 'laser'); dot = null;
-    const s = box(stage), c = cats[0];
-    if (toy === 'fish') {
-      const right = c.x < (s.l + s.r) / 2, far = Math.min(230, s.w * .5);
-      treat = { x: clamp(c.x + (right ? far : -far), s.l + 60, s.r - 60), y: clamp(feet(c) + (feet(c) > s.t + s.h * .6 ? -50 : 60), s.t + 110, s.b - (s.w < 700 ? 200 : 130)), lx: c.x, ly: c.y, t: performance.now() / 1000 };
-      fish.style.cssText = `left:${treat.x - s.l - 26}px;top:${treat.y - s.t - 18}px`;
-      say('A golden fish biscuit. Three bites, usually.');
-    }
-    if (toy === 'yarn') { ball = { x: s.l + s.w * .5, y: s.t + s.h * .45, vx: 180, vy: 90, a: 0, at: 0 }; say('Yarn ball. Throw it if you like.'); }
-    if (toy === 'laser') say('Laser pointer. Move the dot around the desktop.');
-    if (!toy && k) say('Following your cursor.');
+    treat = stay = null; queue = 0; show(fish, false); show(yarn, toy === 'yarn'); show(laser, toy === 'laser');
+    document.body.classList.toggle('lasering', toy === 'laser'); dot = null;
+    const v = view();
+    if (toy === 'fish') { drop(v); say('Fish!'); }
+    if (toy === 'yarn') { ball = { x: v.l + v.w * .5, y: floor(v) - 60, vx: (Math.random() < .5 ? -1 : 1) * 520, vy: -620, a: 0, at: 0 }; wool.length = 0; say('Throw it! Throw it!'); }
+    if (toy === 'laser') say(client ? 'The dot. I see the dot.' : 'Tap around. I’ll get it.');
     paint();
   }
   function setDuo(on) {
     duo = on;
-    if (duo && !cats[1]) { const p = look.coat === 1 ? PRESETS.Nori : PRESETS.Mochi; cats[1] = makeCat(() => p, { x: cats[0].x - 90, y: cats[0].y + 20 }); }
+    if (duo && !cats[1]) { const p = look.coat === 1 ? PRESETS.Nori : PRESETS.Mochi; cats[1] = makeCat(() => p, { x: cats[0].x - 90, y: cats[0].y + 20 }); cats[1].dy = cats[0].dy; }
     if (!duo && cats[1]) { cats[1].free(); cats.length = 1; }
-    say(duo ? 'Duo Mode: a second cat, same desktop.' : 'Just the one cat again.');
+    say(duo ? 'I brought a friend.' : 'Just me again.');
     paint();
   }
+  const cute = ['Meow.', 'How do I look?', 'Ooh.', 'Still me.', 'Fancy.'];
+  let cuteI = 0;
+  const dressed = () => { const c = cats[0]; if (c) c.cmd = 12; say(cute[cuteI++ % cute.length], 1.800); paint(); };
+  const code = () => 'MOFU-' + btoa(JSON.stringify({ Name: 'Mofu', Style: look.style, Coat: look.coat, Eyes: look.eyes, Size: 1, Pace: 0, Gap: 0, Mode: 0, Nap: 0, Accessory: look.acc, Fixed: false, Once: false })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  function openPanel(on) { panel.hidden = !on; $('[data-act=cat]').setAttribute('aria-expanded', on); }
   const ACT = {
-    fish: () => setToy('fish'), yarn: () => setToy('yarn'), laser: () => setToy('laser'),
+    fish: () => { if (toy === 'fish' && treat) { queue = Math.min(queue + 1, 8); say(queue > 2 ? 'So many fish.' : 'Another one!'); } else { toy = null; setToy('fish'); } },
+    yarn: () => setToy('yarn'), laser: () => setToy('laser'),
     perch: () => setMode('perch'), focus: () => setMode('focus'), call: () => setMode('call'),
-    duo: () => setDuo(!duo),
-    sound: () => { sound = !sound; if (sound) purr(); say(sound ? 'Purring on. Stroke Mofu slowly with the cursor.' : 'Purring off.'); paint(); },
+    duo: () => setDuo(!duo), cat: () => openPanel(panel.hidden),
+    sound: () => { sound = !sound; if (sound) { note(523.25); purr(); } say(sound ? 'Purrr.' : 'Shhh.'); paint(); },
     surprise() {
       const r = (n, o) => Math.floor(Math.random() * n) - o;
       look = { coat: r(7, 0), eyes: r(4, 0), acc: r(7, 0), style: [r(41, 15), r(35, 10), r(41, 15), 0, r(31, 15), r(31, 15), r(61, 30), 0, 0, r(4, 0), 48 + r(38, 0), 0] };
-      say('A new cat. Copy its code to keep it.'); paint();
+      [0, 1, 2].forEach(i => setTimeout(() => note(SCALE[r(6, 0)], .4), i * 80)); dressed();
     },
     async code(b) {
-      const p = { Name: 'Mofu', Style: look.style, Coat: look.coat, Eyes: look.eyes, Size: 1, Pace: 0, Gap: 0, Mode: 0, Nap: 0, Accessory: look.acc, Fixed: false, Once: false };
-      const code = 'MOFU-' + btoa(JSON.stringify(p)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      try { await navigator.clipboard.writeText(code); say('Code copied. Paste it in the app’s Studio, under Profiles.'); b.textContent = 'Copied'; }
-      catch { say(code); b.textContent = 'Shown below'; }
-      setTimeout(() => { b.textContent = 'Copy code'; }, 1800);
+      const l = $('b', b);
+      try { await navigator.clipboard.writeText(code()); l.textContent = 'Copied!'; say('That’s me, in one line.'); }
+      catch { getSelection().selectAllChildren($('code', b)); l.textContent = 'Selected'; }
+      setTimeout(() => { l.textContent = 'Copy'; }, 1800);
     },
   };
+  function perform(k) {
+    const c = cats[0];
+    if (mode !== 'follow') setMode(mode);
+    if (toy) setToy(null);
+    if (k !== 'trot' && k !== 'swat') stay = { x: c.x, y: feet(c), until: performance.now() / 1000 + (k === 'nap' ? 5 : 3.200) };
+    if (k === 'trot') { const v = view(); setToy('yarn'); ball.vx = pointer.x > v.l + v.w / 2 ? -1100 : 1100; ball.vy = -200; return; }
+    if (k === 'swat') { press = true; say('Got it.', 1.600); }
+    if (k === 'dizzy') { c.cmd = 6; say('Whoaaa.', 2.200); }
+    if (k === 'purr') { c.cmd = 5; purr(); say('Purrr.', 2.200); }
+    if (k === 'nap') { c.cmd = 7; say('Zzz.', 2.200); }
+  }
 
+  const hex = c => '#' + c.toString(16).padStart(6, '0');
   function paint() {
     const on = { fish: toy === 'fish', yarn: toy === 'yarn', laser: toy === 'laser', perch: mode === 'perch', focus: mode === 'focus', call: mode === 'call', duo, sound };
-    $$('[data-act]').forEach(b => { if (b.dataset.act in on) b.setAttribute('aria-pressed', on[b.dataset.act]); });
+    $$('[data-act]').forEach(b => { if (b.dataset.act in on && !b.matches('.leave')) b.setAttribute('aria-pressed', on[b.dataset.act]); });
     $$('[data-coat]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.coat === look.coat));
     $$('[data-eyes]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.eyes === look.eyes));
     $$('[data-pattern]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pattern === look.style[9]));
     $$('[data-wear]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wear === look.acc));
-    $$('[data-preset]').forEach(b => { const p = PRESETS[b.dataset.preset]; b.setAttribute('aria-pressed', p.coat === look.coat && p.acc === look.acc && String(p.style) === String(look.style)); });
+    $$('[data-preset]').forEach(b => { const p = PRESETS[b.dataset.preset]; b.setAttribute('aria-pressed', p.coat === look.coat && String(p.style) === String(look.style)); });
+    $('#ticket code').textContent = code();
+    const me = $('[data-act=cat]'); me.style.setProperty('--coat', hex(COATS[look.coat])); me.style.setProperty('--eyes', hex(EYES[look.eyes]));
   }
 
   // ---------- Controls ----------
-  const hex = c => '#' + c.toString(16).padStart(6, '0');
   $('#coats').innerHTML = COATS.map((c, i) => `<button class="dot" data-coat="${i}" style="--c:${hex(c)}" aria-label="${COAT_NAMES[i]}" title="${COAT_NAMES[i]}"></button>`).join('');
   $('#eyes').innerHTML = EYES.map((c, i) => `<button class="dot eye" data-eyes="${i}" style="--c:${hex(c)}" aria-label="${EYE_NAMES[i]}" title="${EYE_NAMES[i]}"></button>`).join('');
   $('#patterns').innerHTML = PATTERNS.map((p, i) => `<button data-pattern="${i}">${p}</button>`).join('');
@@ -329,35 +485,42 @@
 
   document.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (!b || !cats.length) return;
+    if (!panel.hidden && !e.target.closest('#panel,[data-act=cat]')) openPanel(false);
+    if (!b) return;
     const d = b.dataset;
-    if (d.demo !== undefined) {
-      stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-      const k = d.demo, active = mode === k || toy === k || (k === 'duo' && duo);
-      setTimeout(() => { if (!active) ACT[k](b); }, reduced ? 0 : 550);
-    } else if (d.act) ACT[d.act](b);
-    else if (d.coat) { look.coat = +d.coat; paint(); }
-    else if (d.eyes) { look.eyes = +d.eyes; paint(); }
-    else if (d.pattern) { look.style[9] = +d.pattern; paint(); }
-    else if (d.wear) { look.acc = +d.wear; paint(); }
-    else if (d.preset) { look = copyLook(PRESETS[d.preset]); paint(); }
-    else if (d.note) openNote(d.note);
+    if (d.note) return openNote(d.note);
+    if (d.eyesOn) { $('.chat').classList.toggle('cat', d.eyesOn === 'cat'); pressEyes(d.eyesOn); pop(); return; }
+    if (!cats.length) return;
+    const peg = springs.find(s => s.el === b);
+    if (peg) ring(peg); else if (d.act !== 'surprise') pop();
+    if (d.act) ACT[d.act](b);
+    else if (d.verb) perform(d.verb);
+    else if (d.coat) { look.coat = +d.coat; dressed(); }
+    else if (d.eyes) { look.eyes = +d.eyes; dressed(); }
+    else if (d.pattern) { look.style[9] = +d.pattern; dressed(); }
+    else if (d.wear) { look.acc = b.matches('.peg') && look.acc === +d.wear ? 0 : +d.wear; dressed(); }
+    else if (d.preset) { look = copyLook(PRESETS[d.preset]); dressed(); say(`I’m ${d.preset} now.`); }
   });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (!panel.hidden) { openPanel(false); $('[data-act=cat]').focus(); } else if (toy) setToy(null); } });
+  const pressEyes = k => $$('[data-eyes-on]').forEach(b => b.setAttribute('aria-pressed', b.dataset.eyesOn === k));
 
   // ---------- Pointer ----------
+  let was = null;
   addEventListener('pointermove', e => {
-    pointer.goal = null; pointer.touched = true;
-    if (e.pointerType === 'mouse') client = { x: e.clientX, y: e.clientY };
+    if (e.pointerType !== 'mouse') return;
+    over = e.target.closest?.('#bar,#panel') || null;
+    pointer.goal = null; pointer.touched = true; client = { x: e.clientX, y: e.clientY };
+    if (was) { const d = Math.max(4, e.timeStamp - was.t); brush(e.pageX, e.pageY, (e.clientX - was.x) / d * 1000); }
+    was = { x: e.clientX, y: e.clientY, t: e.timeStamp };
   }, { passive: true });
   addEventListener('pointerdown', e => {
-    pointer.touched = true;
-    if (e.pointerType !== 'mouse') {
-      client = null; pointer.goal = null;
-      if (!e.target.closest('button,a,.bar')) { pointer.x = e.pageX; pointer.y = e.pageY; }
-    }
-    if (e.button || e.target.closest('button,a,.win,.dock,p,h1,h2,h3,li,img,#yarn')) return;
+    if (sound || e.target.closest('[data-act=sound]')) { audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); }
+    const own = e.target.closest('button,a,.bar,#bar,#panel,#yarn');
+    if (e.pointerType !== 'mouse' && !own) { client = null; pointer.goal = null; pointer.touched = true; lastTouch = performance.now() / 1000; pointer.x = e.pageX; pointer.y = e.pageY; }
+    const s = springs.find(q => q.el.contains(e.target) && !q.el.matches('button'));
+    if (s) ring(s);
+    if (e.button || own || e.target.closest('.win,p,h1,h2,h3,li,img')) return;
     held = { x: e.pageX, y: e.pageY }; press = true;
-    if (e.target.closest('#stage')) e.preventDefault();
   });
   for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { held = false; });
 
@@ -369,25 +532,26 @@
       ball.vx = .5 * ball.vx + .5 * (m.pageX - lx) / d; ball.vy = .5 * ball.vy + .5 * (m.pageY - ly) / d;
       ball.x = lx = m.pageX; ball.y = ly = m.pageY; lt = m.timeStamp;
     };
-    yarn.onpointerup = yarn.onpointercancel = () => { ball.grab = false; ball.at = performance.now(); ball.vx = clamp(ball.vx, -1100, 1100); ball.vy = clamp(ball.vy, -1100, 1100); yarn.onpointermove = null; };
+    yarn.onpointerup = yarn.onpointercancel = () => { ball.grab = false; ball.at = performance.now(); ball.vx = clamp(ball.vx, -1900, 1900); ball.vy = clamp(ball.vy, -1900, 1900); yarn.onpointermove = null; };
   });
 
   // ---------- Windows ----------
-  function front(w) { activeWin = w; $$('.win', stage).forEach(x => x.classList.toggle('front', x === w)); $('#app-name').textContent = w.dataset.app; }
+  function front(w) { $$('.win', stage).forEach(x => x.classList.toggle('front', x === w)); $('#app-name').textContent = w.dataset.app; }
   $$('.win', stage).forEach(w => {
     w.addEventListener('pointerdown', () => front(w));
     $('.bar', w).addEventListener('pointerdown', e => {
       if (e.button) return;
-      const s = stage.getBoundingClientRect(), r = w.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top, bar = e.currentTarget;
+      const s = stage.getBoundingClientRect(), r = w.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top, bar = e.currentTarget, rim = stage.clientLeft;
       bar.setPointerCapture(e.pointerId); e.preventDefault();
       bar.onpointermove = m => {
-        w.style.left = clamp(m.clientX - s.left - ox, 60 - r.width, s.width - 60) + 'px';
-        w.style.top = clamp(m.clientY - s.top - oy, 34, s.height - 110) + 'px';
-        w.style.right = 'auto';
+        w.style.left = clamp(m.clientX - s.left - rim - ox, 60 - r.width, s.width - 80) + 'px';
+        w.style.top = clamp(m.clientY - s.top - rim - oy, 34, s.height - 80) + 'px';
       };
       bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; };
     });
   });
+  // Scrolling away hangs up.
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting && mode === 'call') setMode('call'); }).observe(stage);
 
   const NOTES = {
     today: '<h3>Today</h3><ul class="todo"><li class="done">Reply to Hana about the print proofs</li><li>Finish the second chapter</li><li>Water the plants</li><li>Leave the desk before seven</li></ul><p>Type anything here. Mofu reacts to your cursor and never sees your keystrokes.</p>',
@@ -399,9 +563,11 @@
 
   const clock = () => { $('#clock').textContent = new Date().toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(/,/g, ''); };
   clock(); setInterval(clock, 10000);
-  openNote('today'); front($('#studio-win')); paint();
+  openNote('kyoto'); front($('#film-win')); pressEyes('cat'); paint();
 
-  const s = box(stage);
-  pointer.x = s.l + s.w * .5; pointer.y = s.t + s.h * (s.w < 700 ? .7 : .5);
-  boot().then(() => { still.remove(); requestAnimationFrame(loop); }).catch(err => { console.error('Mofu engine:', err); });
+  { const v = view(), w = box($('#word')); pointer.x = v.r - 60; pointer.y = w.t + w.h * .3; strollAt = performance.now() / 1000 + 1.300; }
+  boot().then(() => {
+    requestAnimationFrame(loop);
+    setTimeout(() => { if (!toy && mode === 'follow') say(matchMedia('(hover: hover)').matches ? 'Move your mouse!' : 'Tap anywhere!', 4); }, 1500);
+  }).catch(err => { console.error('Mofu engine:', err); });
 })();

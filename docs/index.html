@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mofu, a small cat for your desktop</title>
-<meta name="description" content="A desktop cat for macOS and Windows. Follows your cursor, purrs, naps when you stop, and moves over when you need the screen. 2.9 MB, no network access.">
+<meta name="description" content="A desktop cat for macOS and Windows. Follows your cursor, purrs, naps when you stop, and moves over when you need the screen. Native and 100% local.">
 <meta name="theme-color" content="#f8f5ec">
 <meta property="og:title" content="Mofu, a small cat for your desktop">
-<meta property="og:description" content="Follows your cursor, purrs, naps when you stop, and moves over when you need the screen. 2.9 MB, no network access.">
+<meta property="og:description" content="Follows your cursor, purrs, naps when you stop, and moves over when you need the screen. Native and 100% local.">
 <meta property="og:image" content="https://lysprd.github.io/mofu/Mofu-1.3-studio.png">
 <link rel="icon" type="image/svg+xml" href="mofu-icon-clean.svg">
 <link rel="preload" href="fonts/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
@@ -213,6 +213,8 @@ figcaption{margin-top:34px;font-size:15px;color:var(--soft)}
 .home{position:relative;margin-top:clamp(120px,14vw,220px);padding-bottom:250px}
 .home h2{font-size:clamp(54px,10vw,160px)}
 .home .keys{margin:34px 0 30px}
+.alt a{color:inherit;font-weight:700}
+.home .alt{margin:-14px 0 28px;font-size:16px;color:#d6d0c1}
 .home ol{padding-left:1.3em;max-width:34em;color:#d6d0c1}
 .home li+li{margin-top:6px}
 .moon{position:absolute;right:0;top:-40px;width:clamp(190px,30vw,460px);aspect-ratio:1;border-radius:50%;background:var(--amber)}
@@ -331,8 +333,8 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
     <h1>There’s a cat loose on your screen.</h1>
     <p class="big">Mofu lives on your desktop. It runs after your cursor, purrs when you stroke it and naps when you stop.</p>
     <div class="keys">
-      <a class="key" href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-macOS.dmg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.700 12.600c0-2.300 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.2-2.800.8-3.500.8s-1.900-.8-3-.8C7.200 7.300 5.700 8.200 4.900 9.600c-1.700 2.900-.4 7.200 1.200 9.500.8 1.200 1.800 2.400 3 2.400 1.200-.1 1.700-.8 3.100-.8s1.900.8 3.100.7c1.300 0 2.100-1.100 2.900-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.800-1-2.800-3.800zM14.400 5.800c.6-.8 1.100-1.900 1-3-.9 0-2.100.6-2.700 1.400-.6.7-1.100 1.800-1 2.900 1 .1 2.100-.5 2.700-1.300z"/></svg>Get it for Mac</a>
-      <a class="key white" href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-Windows-x64.zip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.200 10.800 4v7.500H3zM12 3.800 21 2.500v9h-9zM3 12.600h7.800V20L3 18.900zM12 12.600h9v9L12 20.300z"/></svg>Windows</a>
+      <a class="key" href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-macOS.dmg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.700 12.600c0-2.300 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.2-2.800.8-3.500.8s-1.900-.8-3-.8C7.200 7.300 5.700 8.200 4.900 9.600c-1.700 2.900-.4 7.200 1.200 9.500.8 1.200 1.800 2.400 3 2.400 1.200-.1 1.700-.8 3.100-.8s1.900.8 3.100.7c1.300 0 2.100-1.100 2.900-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.800-1-2.800-3.800zM14.400 5.800c.6-.8 1.100-1.900 1-3-.9 0-2.100.6-2.700 1.400-.6.7-1.100 1.800-1 2.900 1 .1 2.100-.5 2.700-1.300z"/></svg>Get it for Mac</a>
+      <a class="key white" href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64-Setup.exe"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.200 10.800 4v7.500H3zM12 3.800 21 2.500v9h-9zM3 12.600h7.800V20L3 18.900zM12 12.600h9v9L12 20.300z"/></svg>Get it for Windows</a>
     </div>
   </div>
   <svg id="chime" viewBox="0 0 92 250" role="button" tabindex="0" aria-label="Ring the wind chime" title="Ring the chime"><path d="M46 0v44M46 104v38" stroke="#17171b" stroke-width="2.500" fill="none"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#fffdf8" stroke="#fffdf8" stroke-width="9" stroke-linejoin="round"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#bcd8d2"/><path d="M23 78c0-14 6-24 16-28" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 84c5-8 16-8 21 0l6-5v11l-6-5c-5 8-16 8-21-1z" fill="#f08a68"/><circle cx="46" cy="108" r="6" fill="#d99a1c"/><rect x="24" y="138" width="44" height="100" rx="5" fill="#fffdf8"/><rect x="28" y="142" width="36" height="92" rx="3" fill="#f08a68"/><text x="46" y="184" text-anchor="middle" font-size="19" font-weight="900" fill="#17171b" font-family="Zen Maru Gothic">1.3</text><g fill="#17171b"><ellipse cx="46" cy="213" rx="7" ry="5.500"/><circle cx="37" cy="205" r="2.800"/><circle cx="43" cy="201" r="2.800"/><circle cx="50" cy="201" r="2.800"/><circle cx="56" cy="205" r="2.800"/></g></svg>
@@ -424,7 +426,7 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
       <button id="ticket" data-act="code"><code></code><b>Copy</b></button>
       <p style="margin-top:14px;max-width:40ch">That code is the cat you see right now. Send it to a friend, they paste it in. No server involved.</p>
     </div>
-    <figure><div class="photo" data-perch><img src="Mofu-1.3-studio.png" width="1640" height="1200" alt="The Mofu Studio: coat and eye colours, patterns, accessories and size, next to a live preview" loading="lazy"></div><figcaption>Shown in English. Version 1.3 ships with a French interface.</figcaption></figure>
+    <figure><div class="photo" data-perch><img src="Mofu-1.3-studio.png" width="1640" height="1200" alt="The Mofu Studio: coat and eye colours, patterns, accessories and size, next to a live preview" loading="lazy"></div><figcaption>The Studio on Windows. Same layout on a Mac, native on both.</figcaption></figure>
   </div>
 </section>
 
@@ -432,16 +434,16 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
   <svg class="wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path fill="#20222c" d="M0 46C240-20 460 0 700 50s500 40 740-30v92H0z"/></svg>
   <svg class="stars" aria-hidden="true"><defs><pattern id="st" width="520" height="460" patternUnits="userSpaceOnUse"><g fill="#fbf4e2"><circle cx="60" cy="80" r="1.800"/><circle cx="210" cy="190" r="1.200"/><circle cx="390" cy="60" r="2.400"/><circle cx="470" cy="300" r="1.400"/><circle cx="130" cy="350" r="2.200"/><circle cx="310" cy="410" r="1.500"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)" opacity=".55"/></svg>
   <div class="light">
-    <div><h2>Light enough to nap all day</h2><p class="big" style="margin-top:22px">Up to 120 redraws a second when it runs. Take your hand off the mouse and watch it settle to 30, then 10 once Mofu is asleep.</p></div>
-    <div class="meter"><output id="rate" aria-live="off">60</output><p>times a second, your Mofu is being redrawn right now</p></div>
+    <div><h2>Light enough to nap all day</h2><p class="big" style="margin-top:22px">The app redraws it up to 120 times a second when it runs. Take your hand off the mouse and watch it settle to 30, then 10 once Mofu is asleep.</p></div>
+    <div class="meter"><output id="rate" aria-live="off">60</output><p>times a second, the Mofu on this page is being redrawn right now</p></div>
   </div>
-  <p class="fact">The whole cat is <b>2.9 MB</b> on a Mac, <b>1.5 MB</b> zipped on Windows. It takes about <b>39 MB</b> of memory, and Rust draws each frame in <b>0.62 ms</b> on Apple Silicon.</p>
+  <p class="fact">The whole cat is a <b>3.6 MB</b> zip on Windows. It takes about <b>40 MB</b> of memory, and Rust draws each frame in <b>0.60 ms</b> on an Apple M1, <b>0.52 ms</b> on our Windows PC.</p>
 
   <div class="read">
     <div>
       <h2>It’s a cat.<br>It can’t read.</h2>
-      <p class="big">No account, no telemetry, no network code. Mofu never sees your keystrokes, your screen, your messages or your window titles.</p>
-      <p style="margin-top:16px;max-width:44ch;color:#d6d0c1">What it does use: your cursor, the name and position of the app in front, and the battery level, so it can rest sooner when that’s low.</p>
+      <p class="big">No account, no telemetry, zero background network. Mofu never sees your keystrokes, your screen, your messages or your window titles.</p>
+      <p style="margin-top:16px;max-width:44ch;color:#d6d0c1">What it does use: your cursor, the name and position of the app in front, and the battery level, so it can rest sooner when that’s low. It only contacts GitHub when you click “Check for updates”.</p>
     </div>
     <div class="phone">
       <div class="swap"><button class="key" data-eyes-on="cat">What Mofu sees</button><button class="key white" data-eyes-on="you">What you see</button></div>
@@ -459,16 +461,18 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
     <div class="moon" data-perch><img src="cats/sleep.webp" alt="" loading="lazy"></div>
     <h2>Take<br>Mofu home</h2>
     <div class="keys">
-      <a class="key" href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-macOS.dmg">Get it for Mac</a>
-      <a class="key white" href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-Windows-x64.zip">Windows x64</a>
+      <a class="key" href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-macOS.dmg">Get it for Mac</a>
+      <a class="key white" href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64-Setup.exe">Get it for Windows</a>
     </div>
+    <p class="alt">No installer? Take the <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64.zip">portable .zip for Windows</a>.</p>
     <ol>
       <li>Mac with Apple Silicon: open the .dmg and drag Mofu to Applications. The first time, right-click it and choose Open.</li>
-      <li>Windows x64: unzip the folder and run Mofu.exe (includes the native Rust engine, Focus, yarn ball, and all 6 accessories; Perch, Treat, Laser, and Duo are macOS-only for now).</li>
+      <li>Windows x64: run the installer. One click, no administrator rights, and it starts with Windows until you say otherwise. With the .zip, unzip the folder and run Mofu.exe.</li>
+      <li>Same cat on both: the Studio, Focus, Treat, Yarn, Laser, Perch, Duo, all six accessories and MOFU codes.</li>
     </ol>
   </div>
   <svg class="hills" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true"><path fill="#2d3a3b" d="M0 80C200 10 420 20 660 76s520 40 780-40v196H0z"/><path fill="#263031" d="M0 150c240-50 500-40 760-6s460 20 680-30v118H0z"/></svg>
-  <footer><span>Mofu 1.3 by Lysprd. Procedural foundations adapted from PawCursor (MIT).</span><span><a href="https://buymeacoffee.com/lysprd" target="_blank" rel="noopener">Buy me a coffee ☕</a> &middot; <a href="https://github.com/Lysprd/mofu">GitHub</a></span></footer>
+  <footer><span>Mofu 1.3.2 by Lysprd. Procedural foundations adapted from PawCursor (MIT).</span><span><a href="https://buymeacoffee.com/lysprd" target="_blank" rel="noopener">Buy me a coffee ☕</a> &middot; <a href="https://github.com/Lysprd/mofu">GitHub</a></span></footer>
 </section>
 </main>
 

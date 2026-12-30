@@ -2,16 +2,20 @@
 
 [Live browser demo](https://lysprd.github.io/mofu/) · [Releases](https://github.com/Lysprd/mofu/releases/latest) · [Overview](README.md) · [Licenses](THIRD_PARTY_LICENSES.md)
 
-Mofu is a native procedural 3D desktop cat built in Rust (**2.9 MB** on macOS Apple Silicon, **1.5 MB** zipped on Windows x64, **~39 MB** memory, **0.62 ms** per frame on Apple Silicon). Everything runs 100% locally with zero network code.
-
-> **Language note:** Version 1.3 ships with a French app interface.
+Mofu is a native procedural 3D desktop cat built in Rust, for macOS (Apple Silicon) and Windows (x64). It uses about **39 MB** of memory on macOS and **42 MB** on Windows, and draws a frame in **0.60 ms** on an Apple M1 and **0.52 ms** on our Windows test PC. It is 100% local, with zero background network (on-demand GitHub Releases check only when you click *Check for updates*).
 
 ---
 
 ## Install & Quick Start
 
 - **macOS (Apple Silicon):** open `Mofu-1.3-macOS.dmg` and drag `Mofu-1.3.app` to *Applications*. The first time, right-click it and choose *Open*. A monochrome cat icon appears in the menu bar (open eyes when active, closed eyes when paused).
-- **Windows (x64):** extract `Mofu-1.3-Windows-x64.zip` and run `Mofu.exe` (keep `mofu_engine.dll`, `Mofu.ico` and the `.wav` files in the same folder).
+- **Windows (x64), installer:** run `Mofu-1.3-Windows-x64-Setup.exe`. It needs no administrator rights: it copies Mofu to `%LocalAppData%\Programs\Mofu`, adds a Start menu shortcut, turns on *Launch at login* the first time, and opens the Studio. Running a newer installer updates Mofu and keeps your settings, including your *Launch at login* choice.
+- **Windows (x64), portable:** extract `Mofu-1.3-Windows-x64.zip` and run `Mofu.exe` (keep `mofu_engine.dll`, `Mofu.ico` and the `.wav` files in the same folder).
+- **SmartScreen:** the Windows files are not code-signed yet, so Windows may warn you the first time. If you downloaded them from the official Releases page, choose *More info*, then *Run anyway*.
+- **Uninstall on Windows:** switch off *Launch at login* in the Studio, quit Mofu, then delete `%LocalAppData%\Programs\Mofu` and the Start menu shortcut. Your settings are in `%AppData%\Mofu-1.3`.
+
+### Updates
+Choose **Check for updates…** in the menu bar or tray menu, or in the Studio’s *System* tab. Mofu then asks GitHub Releases for the latest version. If there is one, it asks before downloading, installs it and reopens. Your settings and profiles are kept. It never checks on its own. This works from 1.3.2 onwards; earlier versions need one manual download.
 
 ### Global shortcuts
 - **`⌃⌥⌘M`** (macOS) / **`Ctrl+Alt+Win+M`** (Windows): open the **Mofu Studio**
@@ -28,24 +32,24 @@ Mofu is a native procedural 3D desktop cat built in Rust (**2.9 MB** on macOS Ap
 - **Shake → dizzy:** shake the cursor briskly side to side to send Mofu into a playful dizzy spin with stars.
 - **Click:** Mofu swats playfully or steps aside if you click right next to it.
 - **Scroll wheel / trackpad:** triggers a smooth somersault roll.
-- **Rest & nap:** stop moving and Mofu sits, lies down, and naps — slowing the engine from **120 Hz → 30 Hz → 10 Hz**.
+- **Rest & nap:** stop moving and Mofu sits, lies down, and naps — slowing the engine from **120 Hz → 30 Hz → 10 Hz**. On Windows the top rate follows your display and is capped at 60 Hz on battery or while the Studio is open.
 
 ---
 
 ## Customisation, Accessories & `MOFU-...` Codes
 
 - **5 starter cats:** **Nori**, **Mochi** (Totoro leaf), **Yuzu** (Knitted scarf), **Pêche** (Jiji collar), and **Sésame**.
-- **6 procedural 3D accessories** (macOS Studio & menu bar, Windows tray menu): **Jiji collar**, **Knitted scarf**, **Totoro leaf**, **Felt beret**, **Tangerine**, and **Brass glasses**.
-- **Studio & sharing (macOS):** neutral *Washi & Sumi* Studio with live preview, coat/eye/pattern/proportion sliders, **Surprise** button, Undo, and offline `MOFU-...` codes you can copy and share with friends (no server involved).
+- **6 procedural 3D accessories** (in the Studio and the menu): **Jiji collar**, **Knitted scarf**, **Totoro leaf**, **Felt beret**, **Tangerine**, and **Brass glasses**.
+- **Studio & sharing:** the same *Washi & Sumi* Studio on both systems, built with native AppKit on macOS and native Win32 on Windows (no Electron, sharp on every display scale). Live preview, coat/eye/pattern/proportion sliders, **Surprise** button, Undo, and offline `MOFU-...` codes you can copy and share with friends (no server involved).
 
 ---
 
 ## Focus, Perch & Toys
 
-- **Focus Mode & Pomodoro `25 + 5 min`** (macOS & Windows): ephemeral timers (15 / 25 / 45 / 60 min or chained 25 min focus + 5 min play break), `+5 min` extend, 4-corner choice, automatic pause on sleep. Hover near Mofu on macOS to peek at the timer pill.
+- **Focus Mode & Pomodoro `25 + 5 min`** (macOS & Windows): ephemeral timers (15 / 25 / 45 / 60 min or chained 25 min focus + 5 min play break), `+5 min` extend, 4-corner choice, automatic pause on sleep. Hover near Mofu to peek at the timer pill.
 - **Auto-corner in full screen / calls** (macOS & Windows): Mofu quietly moves to your chosen corner when you enter full screen or join a call, and returns afterward.
 - **Yarn ball** (macOS & Windows): throw it across the screen; Mofu chases it and bats it back.
-- **Fish treat, Laser pointer, Window Perch & Duo Mode** *(macOS)*: drop a 3-bite fish treat, shine a soft red laser dot, perch Mofu along the top edge of the active window, or invite a second companion cat.
+- **Fish treat, Laser pointer, Window Perch & Duo Mode** (macOS & Windows): drop a 3-bite fish treat, shine a soft red laser dot, perch Mofu along the top edge of the active window, or invite a second companion cat.
 - **Local synthesised voice:** `Meow.wav`, `Purr.wav`, and `Chirp.wav` are generated on your machine, off by default, and always muted during Focus.
 
 ---
@@ -54,7 +58,8 @@ Mofu is a native procedural 3D desktop cat built in Rust (**2.9 MB** on macOS Ap
 
 - **Read locally in RAM only:** cursor coordinates, foreground app name (mapped to 12 generic categories, never logged), battery level, and optional audio/window-edge flags.
 - **Stored on disk:** your preferences, profiles, and (only if you enable *Remember my habits*) four numeric 6-hour activity averages.
-- **Never read or sent:** no keystrokes, no screen pixels, no messages, no URLs, no window titles, no microphone recording, no telemetry, no network code.
+- **Never read or sent:** no keystrokes, no screen pixels, no messages, no URLs, no window titles, no microphone recording, no telemetry.
+- **Network:** none in the background. Only *Check for updates…* contacts GitHub, when you click it.
 - **Screen sharing:** *Hide in compatible captures* uses `NSWindowSharingNone` (macOS) or `SetWindowDisplayAffinity` (Windows). Note that ScreenCaptureKit on macOS 15+ may still capture `NSWindowSharingNone` windows — pausing Mofu completely removes the window for guaranteed privacy.
 
 ---

@@ -11,12 +11,12 @@
 </picture>
 
 <p><strong>A calm, native 3D cat for your desktop.</strong><br />
-Zero clutter, zero telemetry, 2.9 MB. It keeps you company while you work and steps aside the second you need your screen.</p>
+Zero clutter, zero telemetry, no Electron. It keeps you company while you work and steps aside the second you need your screen.</p>
 
 <p>
-  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-macOS.dmg"><strong>Download for macOS</strong></a>
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-macOS.dmg"><strong>Download for macOS</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-Windows-x64.zip"><strong>Download for Windows x64</strong></a>
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64-Setup.exe"><strong>Download for Windows x64</strong></a> (<a href="https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64.zip">portable .zip</a>)
   &nbsp;&middot;&nbsp;
   <a href="https://lysprd.github.io/mofu/"><strong>Try it live in your browser →</strong></a>
   &nbsp;&middot;&nbsp;
@@ -33,21 +33,22 @@ Zero clutter, zero telemetry, 2.9 MB. It keeps you company while you work and st
 
 ## Why Mofu instead of another desktop pet?
 
-Most desktop pets burn battery in Electron, get in the way during calls, or loop static pixel sprites. Mofu is built to feel alive **without ever getting in your way**.
+Most desktop pets run a whole browser in Electron, get in the way during calls, or loop static pixel sprites. Mofu is built to feel alive **without ever getting in your way**.
 
 | Benefit | What it means for you |
 |---|---|
 | **Never interrupts your work** | Auto-moves to your corner during video calls and full-screen video. Click-through overlay. Built-in **Focus & 25+5 Pomodoro** timer. |
-| **Featherlight on CPU & battery** | Native Rust 3D engine (no Electron, no browser runtime). Scales down automatically: **120 Hz** active → **30 Hz** resting → **10 Hz** asleep. |
-| **100% private by design** | **Zero network code, zero account, zero telemetry.** Never reads keystrokes, messages, URLs, window titles, or screen pixels. |
+| **Featherlight on your machine** | Native Rust 3D engine and native windows on both systems (no Electron, no browser runtime). Scales down automatically: **120 Hz** active → **30 Hz** resting → **10 Hz** asleep. |
+| **100% private by design** | **100% local, zero background network** (on-demand GitHub Releases check only when you click *Check for updates*). No account, no telemetry. Never reads keystrokes, messages, URLs, window titles, or screen pixels. |
 | **Actually alive in 3D** | Real procedural animation with inertia, ear springs, tail physics, and gestures — not recycled sprite sheets. |
-| **Free, instant & shareable** | **2.9 MB** download. Share any custom cat with a friend using an offline `MOFU-...` code. |
+| **Free, instant & shareable** | A few megabytes to download, no sign-up. Share any custom cat with a friend using an offline `MOFU-...` code. |
 
 <br />
 
-| macOS app | Windows zip | Memory | Engine frame time | Network requests |
-|:--:|:--:|:--:|:--:|:--:|
-| **2.9 MB** | **1.5 MB** | **~39 MB** | **0.60 ms** on Apple Silicon | **0** |
+| | Download | Memory | Engine frame time | Background network requests |
+|:--|:--:|:--:|:--:|:--:|
+| **macOS** (Apple M1) | `.dmg` | **~39 MB** | **0.60 ms** | **0** |
+| **Windows x64** | **5.9 MB** installer, **3.6 MB** portable | **~42 MB** | **0.52 ms** | **0** |
 
 <br />
 
@@ -59,12 +60,12 @@ Most desktop pets burn battery in Electron, get in the way during calls, or loop
 
 ## Make it yours
 
-Shape your cat in the Studio with a live preview: **7 coats**, **4 iris colours**, **4 patterns**, proportions, and temperament. Start from five ready-made cats (**Nori, Mochi, Yuzu, Pêche, Sésame**) or press **Surprise**. Every cat exports to a one-line `MOFU-...` code you can send to a friend — no server needed.
+Shape your cat in the Studio with a live preview: **7 coats**, **4 iris colours**, **4 patterns**, proportions, and temperament. Start from five ready-made cats (**Nori, Mochi, Yuzu, Pêche, Sésame**) or press **Surprise**. Every cat exports to a one-line `MOFU-...` code you can send to a friend — no server needed. The *Washi & Sumi* Studio is native on both systems: AppKit on macOS, Win32 on Windows.
 
 <p align="center">
   <img src="docs/Mofu-1.3-studio.png" alt="The Mofu Studio, with coat, eyes, pattern, accessory and size next to a live preview" width="740" />
   <br />
-  <sub>Shown in English. Version 1.3 ships with a French interface.</sub>
+  <sub>The Studio on Windows. The macOS one has the same layout.</sub>
 </p>
 
 <br />
@@ -87,9 +88,11 @@ A **Jiji collar**, a **knitted scarf**, a **Totoro leaf**, a **felt beret**, a *
 | **Shake → dizzy** | Shake the cursor briskly side to side to send Mofu into a playful dizzy spin with stars. |
 | **Focus & Pomodoro** | `⌃⌥⌘F` (macOS) / `Ctrl+Alt+Win+F` (Windows). 25 + 5 min Pomodoro or custom timers, tucked in your chosen corner. |
 | **Yarn ball** | Throw it across the screen. Mofu chases it and bats it back. |
-| **Fish treat** *(macOS)* | Mofu trots over and nibbles it in three bites. |
-| **Laser pointer** *(macOS)* | A soft red dot to chase across your workspace. |
-| **Window Perch & Duo** *(macOS)* | Perch along the top edge of your active window, or invite a second cat for company. |
+| **Fish treat** | Mofu trots over and nibbles it in three bites. |
+| **Laser pointer** | A soft red dot to chase across your workspace. |
+| **Window Perch & Duo** | Perch along the top edge of your active window, or invite a second cat for company. |
+
+Everything above works on macOS and Windows. The few macOS-only extras are the menu bar icon (Windows has a tray icon), the Shottr screenshot shortcut and the session dot pointer.
 
 See [GUIDE.md](GUIDE.md) for all shortcuts, accessories, and privacy details.
 
@@ -97,9 +100,11 @@ See [GUIDE.md](GUIDE.md) for all shortcuts, accessories, and privacy details.
 
 ## Install
 
-1. **macOS (Apple Silicon):** download [Mofu-1.3-macOS.dmg](https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-macOS.dmg), open it, and drag Mofu to *Applications*. The first time, right-click it and choose *Open*.
-2. **Windows (x64):** download [Mofu-1.3-Windows-x64.zip](https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-Windows-x64.zip), unzip the folder, and run `Mofu.exe`.
-3. **Or try it right now:** [lysprd.github.io/mofu](https://lysprd.github.io/mofu/) runs the exact same Rust engine in WebAssembly.
+1. **macOS (Apple Silicon):** download [Mofu-1.3-macOS.dmg](https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-macOS.dmg), open it, and drag Mofu to *Applications*. The first time, right-click it and choose *Open*.
+2. **Windows (x64):** run [Mofu-1.3-Windows-x64-Setup.exe](https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64-Setup.exe). One click, no administrator rights. It installs Mofu for your account, adds it to the Start menu, turns on *Launch at login* (you can switch it off in the Studio) and opens the Studio. Prefer no installer? Unzip the [portable .zip](https://github.com/Lysprd/mofu/releases/download/v1.3.2/Mofu-1.3-Windows-x64.zip) and run `Mofu.exe`.
+3. **Or try it right now:** [lysprd.github.io/mofu](https://lysprd.github.io/mofu/) runs Mofu’s own Rust engine in WebAssembly.
+
+Later versions are one click away with **Check for updates…** in the menu or the Studio. If you have 1.3.1 or earlier, download 1.3.2 by hand once.
 
 <br />
 

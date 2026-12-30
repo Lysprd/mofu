@@ -13,9 +13,9 @@
 <p><strong>A small cat for your desktop.</strong><br />It follows your cursor, purrs when you stroke it, and moves over when you need the screen.</p>
 
 <p>
-  <a href="https://github.com/Lysprd/mofu/releases/latest"><strong>Download for macOS</strong></a>
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-macOS.dmg"><strong>Download for macOS</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://github.com/Lysprd/mofu/releases/latest"><strong>Windows x64</strong></a>
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-Windows-x64.zip"><strong>Windows x64</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://lysprd.github.io/mofu/"><strong>Try it in your browser</strong></a>
 </p>
@@ -74,12 +74,14 @@ A Jiji collar, a knitted scarf, a Totoro leaf, a felt beret, a winter tangerine,
 
 | | |
 |---|---|
-| **Fish treat** | Mofu trots over and eats it in three bites. |
-| **Yarn ball** | Throw it across the screen. It gets chased. |
-| **Laser pointer** | A soft red dot to run after. |
-| **Duo Mode** | A second cat, for company. |
-| **Stroking** | Move the cursor slowly over Mofu. The purr is synthesised on your machine, and off by default. |
-| **Focus** | `⌃⌥⌘F` on macOS, `Ctrl+Alt+Win+F` on Windows. Hover over Mofu to see the timer. |
+| **Stroking & shaking** | Move the cursor slowly over Mofu to hear it purr (synthesised locally, off by default). Shake the cursor quickly to make it dizzy. |
+| **Yarn ball** | Throw it across the screen. Mofu chases it and bats it back. |
+| **Focus** | `⌃⌥⌘F` on macOS, `Ctrl+Alt+Win+F` on Windows. 25 + 5 min Pomodoro or custom timers, tucked in your chosen corner. |
+| **Fish treat** *(macOS)* | Mofu trots over and eats it in three bites. |
+| **Laser pointer** *(macOS)* | A soft red dot to run after. |
+| **Window Perch & Duo** *(macOS)* | Sit on top of the active window, or invite a second cat for company. |
+
+See [GUIDE.md](GUIDE.md) for all shortcuts, accessories, and privacy details.
 
 <br />
 

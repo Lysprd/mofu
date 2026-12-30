@@ -1,67 +1,64 @@
-# Guide Mofu 1.3
+# Mofu 1.3 — User Guide
 
-[Feuille de route](ROADMAP.md) · [Relais](HANDOFF.md) · [Page produit](docs/index.html) · [Commandes de build](README.md)
+[Live browser demo](https://lysprd.github.io/mofu/) · [Releases](https://github.com/Lysprd/mofu/releases/latest) · [Overview](README.md) · [Licenses](THIRD_PARTY_LICENSES.md)
 
-Mofu est un compagnon de bureau 3D procédural en **Rust en processus** (`engine-rs/`), léger (~2,8 Mo sur macOS Apple Silicon, ~1,5 Mo en zip sur Windows x64, sans runtime externe) et 100 % local. Le socle historique `0.16.1` (`baseline-0.16.1`) reste intact et indépendant.
+Mofu is a native procedural 3D desktop cat built in Rust (**2.9 MB** on macOS Apple Silicon, **1.5 MB** zipped on Windows x64, **~39 MB** memory, **0.62 ms** per frame on Apple Silicon). Everything runs 100% locally with zero network code.
 
----
-
-## Démarrage rapide
-
-- **macOS Apple Silicon** : ouvrir `build/Mofu-1.3.app` (ou `build/Mofu-1.3-macOS.dmg`). L'icône vectorielle monochrome de tête de chat apparaît dans la barre des menus (yeux ouverts actif, yeux fermés en pause).
-- **Windows x64** : extraire `build/Mofu-1.3-Windows-x64.zip` et lancer `Mofu.exe` (garder `mofu_engine.dll`, `Mofu.ico` et les `.wav` à côté).
-
-### Raccourcis globaux (macOS & Windows)
-- **`⌃⌥⌘M`** (macOS) / **`Ctrl+Alt+Win+M`** (Windows) : ouvrir le **Studio Mofu**
-- **`⌃⌥⌘F`** (macOS) / **`Ctrl+Alt+Win+F`** (Windows) : lancer ou mettre en pause le **Mode Focus** (mémorise la dernière durée choisie, 25 min par défaut)
-- **`⌃⌥⌘K`** (macOS) : rétablir le pointeur système si le pointeur point est actif
-- **`⌃⌥⌘4`** (macOS, avec Shottr) : capture de zone sans Mofu
+> **Language note:** Version 1.3 ships with a French app interface.
 
 ---
 
-## Presets, Accessoires & Codes partageables (`MOFU-...`)
+## Install & Quick Start
 
-- **5 presets prêts à l'emploi** (Studio & sous-menu **Profils**) : **Nori**, **Mochi** (Feuille Totoro), **Yuzu** (Foulard), **Pêche** (Collier Jiji) et **Sésame**.
-- **6 accessoires 3D procéduraux** (menu `Accessoire` & Studio `Style → Essentiel`) : **Collier rouge Jiji** (clochette dorée), **Foulard** à double pan, **Feuille Totoro** nervurée, **Béret** feutré, **Mandarine** (*mikan*) et **Lunettes** rondes dorées.
-- **Partage & découverte** (Studio `Style → Profils`) : bouton **Surprise** (chat harmonieux en 1 clic), **`↩`** Annuler, **Copier code** / **Importer** (`MOFU-...`, 100 % local, zéro serveur).
+- **macOS (Apple Silicon):** open `Mofu-1.3-macOS.dmg` and drag `Mofu-1.3.app` to *Applications*. The first time, right-click it and choose *Open*. A monochrome cat icon appears in the menu bar (open eyes when active, closed eyes when paused).
+- **Windows (x64):** extract `Mofu-1.3-Windows-x64.zip` and run `Mofu.exe` (keep `mofu_engine.dll`, `Mofu.ico` and the `.wav` files in the same folder).
 
----
-
-## Mode Focus, Pomodoro, Perchoir & Contexte
-
-- **Mode Focus & Pomodoro `25 + 5 min`** : session éphémère (15 / 25 / 45 / 60 min ou Pomodoro enchaîné `25 min Focus + 5 min pause jeu ☕`), bouton **`+5 minutes`**, choix des **4 coins** mémorisé séparément, pause auto à la veille.
-- **Auto-coin plein écran / visio** (actif par défaut) : dès que tu passes en plein écran (YouTube, Netflix, VLC, visio…), Mofu se range tout seul dans ton coin préféré et revient à la sortie.
-- **Mode Perchoir** (menu & Studio `Suivi`) : Mofu vient s'asseoir sur le bord supérieur de ta fenêtre active (géométrie seule, zéro titre lu) sans jamais se téléporter au clic.
-- **Contexte local** : batterie faible (≤ 20 % → calme/sieste rapide, branchement → étirement + « prrp »), rythme tardif (après 23 h), réaction naturelle au volume (oreilles attentives / clignement doux).
+### Global shortcuts
+- **`⌃⌥⌘M`** (macOS) / **`Ctrl+Alt+Win+M`** (Windows): open the **Mofu Studio**
+- **`⌃⌥⌘F`** (macOS) / **`Ctrl+Alt+Win+F`** (Windows): start or pause **Focus Mode** (remembers your last duration, 25 min default)
+- **`⌃⌥⌘K`** (macOS): restore the system pointer if the session dot pointer is active
+- **`⌃⌥⌘4`** (macOS, with Shottr): area screenshot without Mofu
 
 ---
 
-## Mini-jouets, Voix & Mode Duo
+## Everyday Gestures
 
-- **Friandise poisson**, **Pointeur laser doux**, **Pelote de laine Ghibli** et **Mode Duo** (inviter un 2e compagnon isolé sans encombrer la barre des menus) : tous accessibles depuis le menu ET l'onglet `Apps` du Studio.
-- **Voix féline synthétique locale** (`Meow.wav`, `Purr.wav`, `Chirp.wav`) : ronronnement doux en caresse prolongée et petit « prrp » d'éveil en fin de Focus (toujours soumis au toggle `Sons` et muets en Focus).
-
----
-
-## Confidentialité & Local par défaut
-
-- **Ce qui est lu localement** : position du pointeur en mémoire vive, nom de l'application active (classé en 12 familles génériques, jamais enregistré), indicateurs audio/géométrie locaux (si activés).
-- **Ce qui est conservé sur disque** : uniquement tes réglages, tes profils et, si tu actives *Mémoriser mes habitudes*, quatre moyennes numériques (tranches de 6 h).
-- **Jamais consulté ni enregistré** : aucun texte, aucun titre de fenêtre, aucune URL, aucune frappe clavier, aucun enregistrement audio ou capture d'écran, aucun trajet de souris, aucune télémétrie réseau.
-- **Captures & partage d'écran** : l'option *Masquer dans les captures compatibles* utilise `NSWindowSharingNone` (macOS, non garanti sous ScreenCaptureKit macOS 15+) ou `SetWindowDisplayAffinity` (Windows). Pour une confidentialité absolue pendant un partage d'écran, mettre Mofu en pause retire complètement la fenêtre.
+- **Follow & trot:** move your cursor across the screen; Mofu walks, trots, or pounces naturally.
+- **Stroke & purr:** move the cursor slowly back and forth over Mofu without clicking for purring and floating hearts.
+- **Shake → dizzy:** shake the cursor briskly side to side to send Mofu into a playful dizzy spin with stars.
+- **Click:** Mofu swats playfully or steps aside if you click right next to it.
+- **Scroll wheel / trackpad:** triggers a smooth somersault roll.
+- **Rest & nap:** stop moving and Mofu sits, lies down, and naps — slowing the engine from **120 Hz → 30 Hz → 10 Hz**.
 
 ---
 
-## Gestes & Interactions
+## Customisation, Accessories & `MOFU-...` Codes
 
-- **Caresse** : aller-retour lent sur la tête ou le dos sans cliquer → ronronnement et cœurs.
-- **Clics** : mobilisent les pattes ou font reculer Mofu s'il est proche.
-- **Molette / Trackpad** : roulé fluide (deltas accumulés, cohérent à 60 et 120 Hz).
-- **Pelote de laine** : activable depuis le menu ou le Studio ; cliquer ou lancer pour jouer.
-- **Studio adaptatif** : suit automatiquement le mode clair ou sombre de macOS (papier chaud le jour, jardin crépusculaire la nuit), compatible VoiceOver et navigation clavier.
+- **5 starter cats:** **Nori**, **Mochi** (Totoro leaf), **Yuzu** (Knitted scarf), **Pêche** (Jiji collar), and **Sésame**.
+- **6 procedural 3D accessories** (macOS Studio & menu bar, Windows tray menu): **Jiji collar**, **Knitted scarf**, **Totoro leaf**, **Felt beret**, **Tangerine**, and **Brass glasses**.
+- **Studio & sharing (macOS):** neutral *Washi & Sumi* Studio with live preview, coat/eye/pattern/proportion sliders, **Surprise** button, Undo, and offline `MOFU-...` codes you can copy and share with friends (no server involved).
 
 ---
 
-## Provenance & Licences
+## Focus, Perch & Toys
 
-Le modèle procédural, les appuis, les gestes et la poursuite sont adaptés de [PawCursor v2.3.0](https://github.com/miniongk/PawCursor/tree/v2.3.0) (© 2026 miniongk, licence [MIT](Paw/LICENSE)). Les licences Go et `x/image` sont conservées dans le dépôt et les paquets distribués.
+- **Focus Mode & Pomodoro `25 + 5 min`** (macOS & Windows): ephemeral timers (15 / 25 / 45 / 60 min or chained 25 min focus + 5 min play break), `+5 min` extend, 4-corner choice, automatic pause on sleep. Hover near Mofu on macOS to peek at the timer pill.
+- **Auto-corner in full screen / calls** (macOS & Windows): Mofu quietly moves to your chosen corner when you enter full screen or join a call, and returns afterward.
+- **Yarn ball** (macOS & Windows): throw it across the screen; Mofu chases it and bats it back.
+- **Fish treat, Laser pointer, Window Perch & Duo Mode** *(macOS)*: drop a 3-bite fish treat, shine a soft red laser dot, perch Mofu along the top edge of the active window, or invite a second companion cat.
+- **Local synthesised voice:** `Meow.wav`, `Purr.wav`, and `Chirp.wav` are generated on your machine, off by default, and always muted during Focus.
+
+---
+
+## Privacy
+
+- **Read locally in RAM only:** cursor coordinates, foreground app name (mapped to 12 generic categories, never logged), battery level, and optional audio/window-edge flags.
+- **Stored on disk:** your preferences, profiles, and (only if you enable *Remember my habits*) four numeric 6-hour activity averages.
+- **Never read or sent:** no keystrokes, no screen pixels, no messages, no URLs, no window titles, no microphone recording, no telemetry, no network code.
+- **Screen sharing:** *Hide in compatible captures* uses `NSWindowSharingNone` (macOS) or `SetWindowDisplayAffinity` (Windows). Note that ScreenCaptureKit on macOS 15+ may still capture `NSWindowSharingNone` windows — pausing Mofu completely removes the window for guaranteed privacy.
+
+---
+
+## Attribution & Licenses
+
+Mofu is © 2026 Lysprd ([LICENSE](LICENSE)). Procedural geometry, footwork, and gesture foundations are adapted from [PawCursor v2.3.0](https://github.com/miniongk/PawCursor/tree/v2.3.0) (MIT). See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for full notices.

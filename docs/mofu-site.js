@@ -240,10 +240,12 @@
     return best;
   }
 
-  function drop(v) {
+  function drop(v, at) {
     const c = cats[0], right = c.x < (v.l + v.r) / 2, far = Math.min(320, v.w * .5) * (.8 + Math.random() * .4);
     const top = v.t + (small() ? 180 : 190);
-    treat = { x: clamp(c.x + (right ? far : -far), v.l + 60, v.r - 60), y: clamp(feet(c) + (Math.random() - .4) * 200, top, floor(v) - 20), lx: c.x, ly: c.y, t: performance.now() / 1000 };
+    const tx = at ? clamp(at.x, v.l + 50, v.r - 50) : clamp(c.x + (right ? far : -far), v.l + 60, v.r - 60);
+    const ty = at ? clamp(at.y, v.t + 60, floor(v) - 16) : clamp(feet(c) + (Math.random() - .4) * 200, top, floor(v) - 20);
+    treat = { x: tx, y: ty, lx: c.x, ly: c.y, t: performance.now() / 1000 };
     fish.style.cssText = `left:${treat.x - 31}px;top:${treat.y - 22}px`;
     show(fish, true); fish.classList.remove('drop'); void fish.getBoundingClientRect(); fish.classList.add('drop');
     setTimeout(() => note(180, .18, .12, 90), 380);
@@ -333,7 +335,7 @@
   }
 
   // ---------- Loop: 30 Hz at rest, 10 Hz asleep, like the app ----------
-  let last = 0, drawn = 0, idleAt = 0, lastT = { x: 0, y: 0 }, frames = 0, hzAt = 0, wasHeld = false, lastY = scrollY, landed = null, measured = -9;
+  let last = 0, drawn = 0, idleAt = 0, lastT = { x: 0, y: 0 }, frames = 0, hzAt = 0, wasHeld = false, lastY = scrollY, landed = null, measured = -9, scrollDist = 0;
   const trail = [];
   function loop(ms) {
     requestAnimationFrame(loop);
@@ -341,7 +343,25 @@
     if (document.hidden) { last = t; return; }
     const v = view(), dt = clamp(t - last, .001, .06), roll = scrollY - lastY; last = t; lastY = scrollY;
     if (t - measured > 1.500) { measured = t; measure(); night = box($('.night')).t; }
-    if (Math.abs(roll) > 3) for (const s of springs) if (s.kind === 'swing' && s.b && s.b.b > v.t && s.b.t < v.b) kick(s, clamp(roll * .5, -26, 26) * (s.tone % 2 > 1 ? 1 : -1));
+    if (Math.abs(roll) > 2) {
+      scrollDist += Math.abs(roll);
+      for (const s of springs) if (s.kind === 'swing' && s.b && s.b.b > v.t && s.b.t < v.b) kick(s, clamp(roll * .5, -26, 26) * (s.tone % 2 > 1 ? 1 : -1));
+      // Auto-unseat smoothly when scrolling away from a perch, nap, stay, or off-screen treat/yarn
+      if (stay && (scrollDist > 110 || stay.y < v.t + 20 || stay.y > v.b - 60)) { stay = null; idleAt = t; }
+      if (!pinned() && cats[0] && cats[0].asleep && scrollDist > 130) { idleAt = t; }
+      if (mode === 'perch' && scrollDist > 150) {
+        if (!tops(v).length) { mode = 'follow'; stay = null; paint(); say('Coming!', 1.6); scrollDist = 0; }
+        else { stay = null; }
+      }
+      if (treat && !treat.eat && (treat.y < v.t - 150 || treat.y > v.b + 150)) { setToy(null); }
+      if (toy === 'yarn' && ball && !ball.grab && (ball.y < v.t - 40 || ball.y > v.b + 40)) {
+        ball.y = clamp(ball.y, v.t + 96, floor(v) - 24);
+        ball.vy = roll > 0 ? 220 : -220;
+        wool.length = 0;
+      }
+    } else {
+      scrollDist = Math.max(0, scrollDist - 420 * dt);
+    }
     wobble(dt);
     if (client) { pointer.x = client.x + scrollX; pointer.y = client.y + scrollY; }
     stroll(v, t);
@@ -544,6 +564,12 @@
     held = { x: e.pageX, y: e.pageY }; press = true;
   });
   for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { held = false; });
+  addEventListener('dblclick', e => {
+    if (!cats.length || e.target.closest('button,a,.bar,#bar,#panel,#yarn,.win,input,textarea,[contenteditable]')) return;
+    if (mode !== 'follow') setMode(mode);
+    toy = 'fish'; queue = 0; show(yarn, false); show(laser, false); document.body.classList.remove('lasering');
+    drop(view(), { x: e.pageX, y: e.pageY }); say('Fish!'); paint();
+  });
 
   yarn.addEventListener('pointerdown', e => {
     yarn.setPointerCapture(e.pointerId); e.preventDefault(); ball.grab = true;

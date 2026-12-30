@@ -1,6 +1,6 @@
-# Mofu 1.4 — User Guide
+# Mofu 1.5 — User Guide
 
-[Live browser demo](https://lysprd.github.io/mofu/) · [Release 1.4.0](https://github.com/Lysprd/mofu/releases/tag/v1.4.0) · [Overview](README.md) · [Licenses](THIRD_PARTY_LICENSES.md)
+[Live browser demo](https://lysprd.github.io/mofu/) · [Release 1.5.0](https://github.com/Lysprd/mofu/releases/tag/v1.5.0) · [Overview](README.md) · [Licenses](THIRD_PARTY_LICENSES.md)
 
 Mofu is a native procedural 3D desktop cat built in Rust, for macOS (Apple Silicon) and Windows (x64). It uses about **39 MB** of memory on macOS and **42 MB** on Windows, and draws a frame in **0.60 ms** on an Apple M1 and **0.52 ms** on our Windows test PC. It is 100% local, with zero background network (on-demand GitHub Releases check only when you click *Check for updates*).
 
@@ -8,7 +8,7 @@ Mofu is a native procedural 3D desktop cat built in Rust, for macOS (Apple Silic
 
 ## Install & Quick Start
 
-The downloads and the settings folder keep the `Mofu-1.3` name in 1.4.0, so an update finds your existing cat and profiles.
+The downloads and the settings folder keep the `Mofu-1.3` name in 1.5.0, so an update finds your existing cat and profiles.
 
 - **macOS (Apple Silicon):** open `Mofu-1.3-macOS.dmg` and drag `Mofu-1.3.app` to *Applications*. The first time, right-click it and choose *Open*. A monochrome cat icon appears in the menu bar (open eyes when active, closed eyes when paused).
 - **Windows (x64), installer:** run `Mofu-1.3-Windows-x64-Setup.exe`. It needs no administrator rights: it copies Mofu to `%LocalAppData%\Programs\Mofu`, adds a Start menu shortcut, turns on *Launch at login* the first time, and opens the Studio. Running a newer installer updates Mofu and keeps your settings, including your *Launch at login* choice.
@@ -22,14 +22,14 @@ Choose **Check for updates…** in the menu bar or tray menu, or in the Studio�
 ### Global shortcuts
 - **`⌃⌥⌘M`** (macOS) / **`Ctrl+Alt+Win+M`** (Windows): open the **Mofu Studio**
 - **`⌃⌥⌘F`** (macOS) / **`Ctrl+Alt+Win+F`** (Windows): start or pause **Focus Mode** (remembers your last duration, 25 min default)
-- **`⌃⌥⌘K`** (macOS): restore the system pointer if the session dot pointer is active
+- **`⌃⌥⌘K`** (macOS) / **`Ctrl+Alt+Win+K`** (Windows): bring your own cursor back if you picked *Paw print* or *Dot*
 - **`⌃⌥⌘4`** (macOS, with Shottr): area screenshot without Mofu
 
 ---
 
 ## Everyday Gestures
 
-- **Follow & trot:** move your cursor across the screen; Mofu walks, trots, or pounces naturally.
+- **Follow & trot:** move your cursor across the screen; Mofu walks, trots, or gallops after it without jumping on its own. *Pounce* is still in the gestures menu.
 - **Stroke & purr:** move the cursor slowly back and forth over Mofu without clicking for purring and floating hearts.
 - **Shake → dizzy:** shake the cursor briskly side to side to send Mofu into a playful dizzy spin with stars.
 - **Click:** Mofu swats playfully or steps aside if you click right next to it.
@@ -40,11 +40,12 @@ Choose **Check for updates…** in the menu bar or tray menu, or in the Studio�
 
 ## Customisation, Accessories & `MOFU-...` Codes
 
-- **5 starter cats:** **Nori**, **Mochi** (Totoro leaf), **Yuzu** (Knitted scarf), **Peach** (Jiji collar), and **Sesame**.
+- **5 starter cats** (Studio, *Style › Profiles*): one click on a portrait to adopt **Nori**, **Mochi** (Totoro leaf), **Yuzu** (Knitted scarf), **Peach** (Jiji collar), and **Sesame**.
 - **12 procedural 3D accessories** (in the Studio and the menu): **Jiji collar**, **Knitted scarf**, **Totoro leaf**, **Felt beret**, **Tangerine**, **Brass glasses**, **Bandana**, **Straw hat**, **Crown**, **Headphones**, **Bowtie**, and **Sakura**.
 - **7 coat patterns** (Studio, *Style › Essential*): **Solid**, **Tabby**, **Spotted**, **Bicolor**, **Calico**, **Tuxedo**, and **Siamese**. *Intensity* and *Auto* in *Refine* set how strongly the pattern shows.
 - **Fluff** (Studio, *Style › Refine*): a slider from **Smooth** to full **Angora**, with a thicker tail, cheeks, ruff and ear tufts. *Reset* brings back the smooth coat.
-- **Studio & sharing:** the same *Washi & Sumi* Studio on both systems, built with native AppKit on macOS and native Win32 on Windows (no Electron, sharp on every display scale). Live preview, coat/eye/pattern/proportion sliders, **Surprise** button, Undo, and offline `MOFU-...` codes you can copy and share with friends (no server involved). Codes made in 1.3 still work. A code that uses a new pattern or accessory needs 1.4.0 on the other side.
+- **6 quick gestures** (Studio, under the preview): **Meow**, **Groom**, **Purr**, **Dizzy**, **Sleep**, and **Stretch**. The others are in *All gestures…*.
+- **Studio & sharing:** the same *Washi & Sumi* Studio on both systems, built with native AppKit on macOS and native Win32 on Windows (no Electron, sharp on every display scale). Live preview, coat/eye/pattern/proportion sliders, **Surprise** button, Undo, and offline `MOFU-...` codes you can copy and share with friends (no server involved). Codes made in 1.3 still work. A code that uses a new pattern or accessory needs 1.4.0 or later on the other side.
 
 ---
 
@@ -54,6 +55,7 @@ Choose **Check for updates…** in the menu bar or tray menu, or in the Studio�
 - **Auto-corner in full screen / calls** (macOS & Windows): Mofu quietly moves to your chosen corner when you enter full screen or join a call, and returns afterward.
 - **Yarn ball** (macOS & Windows): throw it across the screen; Mofu chases it and bats it back.
 - **Fish treat, Laser pointer, Window Perch & Duo Mode** (macOS & Windows): drop a 3-bite fish treat, shine a soft red laser dot, perch Mofu along the top edge of the active window, or invite a second companion cat.
+- **Cursor** (macOS & Windows; Studio, *Play › Toys*, or the *Cursor* submenu): **Paw print**, **Dot**, or **Your own**. It lasts until you pause or quit Mofu. On Windows, if Mofu ever stops unexpectedly, your cursor comes back the next time it starts.
 - **Local synthesised voice:** `Meow.wav`, `Purr.wav`, and `Chirp.wav` are generated on your machine, off by default, and always muted during Focus.
 
 ---

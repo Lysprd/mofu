@@ -230,7 +230,9 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
 #bar>button[aria-pressed=true],#bar>button[aria-expanded=true]{background:var(--amber)}
 #bar>[data-act=sound][aria-pressed=true]{background:none}
 #bar [aria-pressed=false] .waves{display:none}
-#panel{position:fixed;left:50%;bottom:118px;translate:-50% 0;z-index:66;width:min(520px,100vw - 24px);max-height:calc(100svh - 140px);overflow:auto;padding:18px 20px 20px;border-radius:30px;background:var(--card);box-shadow:0 0 0 3px var(--sumi),0 7px 0 3px var(--sumi);transform-origin:20% 110%;animation:pop .5s var(--spring)}
+#panel{position:fixed;left:50%;bottom:118px;translate:-50% 0;z-index:66;width:min(520px,100vw - 24px);max-height:calc(100svh - 140px);overflow:auto;padding:34px 20px 20px;border-radius:30px;background:var(--card);box-shadow:0 0 0 3px var(--sumi),0 7px 0 3px var(--sumi);transform-origin:20% 110%;animation:pop .5s var(--spring)}
+#panel .close{position:absolute;right:14px;top:12px;width:30px;height:30px;border-radius:50%;background:#eee8da;font-weight:900;font-size:17px;line-height:30px;text-align:center;transition:background .15s,scale .3s var(--spring)}
+#panel .close:hover{background:var(--sumi);color:#fff8e8;scale:1.08}
 @keyframes pop{from{scale:.6}}
 .faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
 .faces button{font-weight:700;font-size:14px;border-radius:18px;padding:6px 2px 7px;transition:background .15s}
@@ -470,6 +472,7 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
 </main>
 
 <div id="panel" hidden role="dialog" aria-label="Choose your cat">
+  <button class="close" data-act="cat" aria-label="Close">×</button>
   <div class="faces">
     <button data-preset="Nori"><img src="cats/nori.webp" alt="">Nori</button>
     <button data-preset="Mochi"><img src="cats/mochi.webp" alt="">Mochi</button>

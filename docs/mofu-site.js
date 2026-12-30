@@ -56,9 +56,12 @@
     cats = [makeCat(() => look)];
   }
 
+  const pool = [];
   function makeCat(getLook, from) {
     const { x, n } = engine, ptr = x.mofu_engine_new();
-    const req = x.mofu_web_alloc(240), hdr = x.mofu_web_alloc(96), pix = x.mofu_web_alloc(n * n * 4);
+    // Reuse WASM frame buffers across Duo toggles (0 bytes leaked!)
+    const mem = pool.pop() || { req: x.mofu_web_alloc(240), hdr: x.mofu_web_alloc(96), pix: x.mofu_web_alloc(n * n * 4) };
+    const { req, hdr, pix } = mem;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = n;
     layer.append(canvas);
@@ -87,7 +90,7 @@
       canvas.style.transform = `translate3d(${(cat.x - side / 2).toFixed(2)}px,${(cat.y - side / 2).toFixed(2)}px,0)`;
       if (h[4] > .35 && t - cat.purrAt > 2.4) { cat.purrAt = t; purr(); }
     };
-    cat.free = () => { x.mofu_engine_free(ptr); canvas.remove(); };
+    cat.free = () => { x.mofu_engine_free(ptr); pool.push(mem); canvas.remove(); };
     return cat;
   }
 
@@ -407,9 +410,14 @@
     const head = cat.size * (cat.asleep ? .28 : .6);
     let up = 0;
     if (mode === 'focus') {
-      const left = Math.max(0, Math.ceil(focusEnd - performance.now() / 1000)), txt = `Focus ${String(left / 60 | 0).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
-      if (pill.textContent !== txt) pill.textContent = txt;
-      pill.style.transform = `translate(${clamp(cat.x - 60, v.l + 8, v.r - 128)}px,${cat.y - head - 38}px)`; up = 40;
+      const left = Math.max(0, Math.ceil(focusEnd - performance.now() / 1000));
+      if (left === 0) {
+        mode = 'follow'; pill.hidden = true; cat.cmd = 12; note(587.33, .28, .12, 880); paint(); say('Time’s up! Stretch break.', 3.4);
+      } else {
+        const txt = `Focus ${String(left / 60 | 0).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+        if (pill.textContent !== txt) pill.textContent = txt;
+        pill.style.transform = `translate(${clamp(cat.x - 60, v.l + 8, v.r - 128)}px,${cat.y - head - 38}px)`; up = 40;
+      }
     }
     if (bubble.w) {
       const x = clamp(cat.x - bubble.w / 2, v.l + 10, v.r - bubble.w - 10), y = clamp(cat.y - head - bubble.h - 18 - up, v.t + 10, v.b - bubble.h - 100);
@@ -442,7 +450,7 @@
     document.body.classList.toggle('lasering', toy === 'laser'); dot = null;
     const v = view();
     if (toy === 'fish') { drop(v); say('Fish!'); }
-    if (toy === 'yarn') { ball = { x: v.l + v.w * .5, y: floor(v) - 60, vx: (Math.random() < .5 ? -1 : 1) * 520, vy: -620, a: 0, at: 0 }; wool.length = 0; say('Throw it! Throw it!'); }
+    if (toy === 'yarn') { ball = { x: v.l + v.w * .5, y: v.t + v.h * .42, vx: (Math.random() < .5 ? -1 : 1) * 480, vy: -320, a: 0, at: 0 }; wool.length = 0; say('Throw it! Throw it!'); }
     if (toy === 'laser') say(client ? 'The dot. I see the dot.' : 'Tap around. I’ll get it.');
     paint();
   }
@@ -572,6 +580,7 @@
   });
 
   yarn.addEventListener('pointerdown', e => {
+    if (!ball) return;
     yarn.setPointerCapture(e.pointerId); e.preventDefault(); ball.grab = true;
     let lx = e.pageX, ly = e.pageY, lt = e.timeStamp;
     yarn.onpointermove = m => {
@@ -593,9 +602,21 @@
       bar.onpointermove = m => {
         w.style.left = clamp(m.clientX - s.left - rim - ox, 60 - r.width, s.width - 80) + 'px';
         w.style.top = clamp(m.clientY - s.top - rim - oy, 34, s.height - 80) + 'px';
+        if (mode === 'perch') stay = null;
       };
       bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; };
     });
+  });
+  // Re-measure springs & keep active toys inside viewport on resize
+  let resizeT = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => {
+      measure(); night = box($('.night')).t;
+      const v = view();
+      if (ball) { ball.x = clamp(ball.x, v.l + 34, v.r - 34); ball.y = clamp(ball.y, v.t + 90, floor(v) - 10); }
+      if (treat) { treat.x = clamp(treat.x, v.l + 50, v.r - 50); treat.y = clamp(treat.y, v.t + 60, floor(v) - 16); fish.style.left = (treat.x - 31) + 'px'; fish.style.top = (treat.y - 22) + 'px'; }
+    }, 90);
   });
   // Scrolling away hangs up.
   new IntersectionObserver(([e]) => { if (!e.isIntersecting && mode === 'call') setMode('call'); }).observe(stage);

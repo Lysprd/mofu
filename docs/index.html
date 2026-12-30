@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mofu — Compagnon de bureau 3D vivant, léger &amp; 100 % local</title>
+  <link rel="icon" type="image/svg+xml" href="Mofu-1.0-icon.svg" />
+  <style>
+    :root {
+      --paper: #F8F7F4;
+      --card: #FFFFFF;
+      --ink: #1A1B1E;
+      --muted: #6E6A63;
+      --border: #EAE6DE;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 24px 80px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand img.icon { width: 42px; height: 42px; border-radius: 10px; }
+    .brand img.word { height: 28px; width: auto; }
+    .badge {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--muted);
+    }
+    .hero {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center;
+      padding: 36px 0 52px;
+    }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; text-align: center; } }
+    h1 { font-size: clamp(36px, 5vw, 52px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -0.025em; }
+    .lead { font-size: 17.5px; color: var(--muted); margin: 0 0 28px; max-width: 520px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 780px) { .cta { justify-content: center; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 15px;
+      text-decoration: none; transition: transform .15s ease, opacity .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: .92; }
+    .btn-primary { background: var(--ink); color: #FFFFFF; }
+    .btn-secondary { background: var(--card); color: var(--ink); border: 1px solid var(--border); }
+    .hero-art {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 28px;
+    }
+    .hero-art img { width: 100%; max-width: 360px; border-radius: 14px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0 52px;
+    }
+    @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      text-align: center;
+    }
+    .stat b { display: block; font-size: 24px; margin-bottom: 4px; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    h2 { font-size: 26px; margin: 0 0 18px; letter-spacing: -0.015em; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 52px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16.5px; }
+    .card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+    .showcase {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 24px; margin-bottom: 28px; text-align: center;
+    }
+    .showcase img { max-width: 100%; border-radius: 14px; }
+    .showcase p { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
+    footer {
+      text-align: center; font-size: 13.5px; color: var(--muted);
+      border-top: 1px solid var(--border); padding-top: 28px; margin-top: 40px;
+    }
+    footer a { color: var(--ink); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">
+        <img class="icon" src="Mofu-1.0-icon.svg" alt="Icône Mofu" />
+        <img class="word" src="Mofu-1.0-logo.svg" alt="mofu" />
+      </a>
+      <span class="badge">v1.3 · Rust natif · 100 % local</span>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Un vrai petit chat sur ton bureau, léger comme une plume.</h1>
+        <p class="lead">
+          Mofu est un compagnon 3D procédural en Rust (2,9 Mo, zéro réseau) : il te suit jusqu’à 120 Hz avec une vraie inertie féline, se perche sur tes fenêtres, se range en plein écran et t’accompagne en Mode Focus Pomodoro.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/Lysprd/mofu/releases/latest">Télécharger macOS (.dmg)</a>
+          <a class="btn btn-secondary" href="https://github.com/Lysprd/mofu/releases/latest">Télécharger Windows x64 (.zip)</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="mofu-demo.gif" alt="Animation temps réel Mofu" />
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><b>2,9 Mo</b><span>Bundle macOS natif Rust</span></div>
+      <div class="stat"><b>0,62 ms</b><span>Temps médian par image</span></div>
+      <div class="stat"><b>0 octet</b><span>Envoyé sur le réseau</span></div>
+      <div class="stat"><b>120 Hz</b><span>ProMotion &amp; sieste 10 Hz</span></div>
+    </section>
+
+    <h2>Pensé pour rester ouvert toute la journée</h2>
+    <section class="grid">
+      <div class="card">
+        <h3>Mode Focus &amp; Pomodoro 25+5</h3>
+        <p>Un raccourci (⌃⌥⌘F) et Mofu se cale dans ton coin préféré, puis s’étire avec un petit « prrp » pour jouer 5 min entre deux cycles.</p>
+      </div>
+      <div class="card">
+        <h3>Perchoir &amp; Auto-coin intelligent</h3>
+        <p>Il se perche sur le bord de ta fenêtre active ou se range dans son coin dès que tu passes en plein écran YouTube ou en visio.</p>
+      </div>
+      <div class="card">
+        <h3>6 accessoires 3D &amp; Mode Duo</h3>
+        <p>Collier Jiji, foulard, feuille Totoro, béret, mandarine et lunettes rondes en 3D procédurale, friandise, laser et Mode Duo.</p>
+      </div>
+      <div class="card">
+        <h3>Studio Washi &amp; Sumi</h3>
+        <p>Interface macOS épurée, 5 presets (Nori, Mochi, Yuzu, Pêche, Sésame), bouton Surprise et codes locaux <code>MOFU-...</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Voix féline &amp; physique organique</h3>
+        <p>Ronronnement synthétique local lors des caresses, oreilles attentives au volume système, et galop naturel fluide.</p>
+      </div>
+      <div class="card">
+        <h3>100 % local &amp; respectueux</h3>
+        <p>Aucun compte, aucune télémétrie, aucune frappe clavier ni capture enregistrée.</p>
+      </div>
+    </section>
+
+    <section class="showcase">
+      <h2>Studio Washi &amp; Sumi</h2>
+      <img src="Mofu-1.3-studio.png" alt="Interface du Studio Mofu" />
+      <p>Personnalise pelage, motifs, iris, proportions et accessoires en direct.</p>
+    </section>
+
+    <section class="showcase">
+      <h2>6 accessoires 3D procéduraux</h2>
+      <img src="Mofu-1.3-accessoires.png" alt="Les 6 accessoires 3D procéduraux de Mofu" />
+      <p>Collier Jiji · Foulard · Feuille Totoro · Béret · Mandarine · Lunettes</p>
+    </section>
+
+    <footer>
+      mofu 1.3 · <a href="https://github.com/Lysprd/mofu">GitHub</a> · Moteur Rust en processus · macOS Apple Silicon &amp; Windows x64 · Inspiré de PawCursor (MIT)
+    </footer>
+  </div>
+</body>
+</html>

@@ -19,6 +19,8 @@ Zero clutter, zero telemetry, 2.9 MB. It keeps you company while you work and st
   <a href="https://github.com/Lysprd/mofu/releases/download/v1.3.1/Mofu-1.3-Windows-x64.zip"><strong>Download for Windows x64</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://lysprd.github.io/mofu/"><strong>Try it live in your browser →</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://buymeacoffee.com/lysprd"><strong>Buy me a coffee ☕</strong></a>
 </p>
 
 <br />
@@ -106,6 +108,7 @@ See [GUIDE.md](GUIDE.md) for all shortcuts, accessories, and privacy details.
 <p align="center">
   <sub>
     © 2026 Lysprd (<a href="LICENSE">LICENSE</a>) &middot;
-    Procedural foundations adapted from PawCursor (<a href="THIRD_PARTY_LICENSES.md">MIT</a>)
+    Procedural foundations adapted from PawCursor (<a href="THIRD_PARTY_LICENSES.md">MIT</a>) &middot;
+    <a href="https://buymeacoffee.com/lysprd">Support Mofu ☕</a>
   </sub>
 </p>

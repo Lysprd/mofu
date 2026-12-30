@@ -89,7 +89,8 @@ header nav a:hover{rotate:-3deg;background:var(--amber)}
 .cloud{overflow:visible;position:absolute;z-index:-2;width:clamp(130px,17vw,260px);fill:#fffefb;animation:drift 26s ease-in-out infinite alternate}
 .cloud.b{animation-duration:38s;animation-direction:alternate-reverse}
 @keyframes drift{from{translate:-4vw 0}to{translate:6vw 0}}
-.hero .txt{position:absolute;left:var(--gut);top:clamp(98px,12.500vh,150px);max-width:720px}
+.hero .txt{position:absolute;left:var(--gut);top:clamp(98px,12.500vh,150px);max-width:720px;pointer-events:none}
+.hero .txt a,.hero .txt button{pointer-events:auto}
 .hero h1{font-size:clamp(40px,min(5.4vw,8.4vh),84px)}
 .hero .big{margin:18px 0 22px}
 #word{position:absolute;z-index:-1;left:50%;bottom:clamp(104px,14.500vh,150px);width:min(88vw,124vh);translate:-50% 0;overflow:visible;fill:var(--sumi)}
@@ -464,7 +465,7 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
     </ol>
   </div>
   <svg class="hills" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true"><path fill="#2d3a3b" d="M0 80C200 10 420 20 660 76s520 40 780-40v196H0z"/><path fill="#263031" d="M0 150c240-50 500-40 760-6s460 20 680-30v118H0z"/></svg>
-  <footer><span>Mofu 1.3 by Lysprd. Procedural foundations adapted from PawCursor (MIT).</span><a href="https://github.com/Lysprd/mofu">Source on GitHub</a></footer>
+  <footer><span>Mofu 1.3 by Lysprd. Procedural foundations adapted from PawCursor (MIT).</span><a href="https://github.com/Lysprd/mofu">GitHub</a></footer>
 </section>
 </main>
 
@@ -484,14 +485,14 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
 </div>
 
 <div id="bar" role="toolbar" aria-label="Play with Mofu">
-  <button data-act="cat" aria-expanded="false" aria-controls="panel" aria-label="Your cat"><svg viewBox="150 140 720 740" aria-hidden="true"><path fill="var(--coat,#070709)" stroke="#17171b" stroke-width="26" d="M196 581C215 510 208 466 222 365C235 268 260 155 297 151C342 146 417 300 456 364C465 379 476 372 508 372C538 372 548 379 557 365C610 273 689 134 730 153C773 173 797 361 800 483C802 534 838 574 838 647C838 789 704 866 505 866C309 866 145 781 196 581Z"/><g fill="var(--eyes,#ffcf56)"><circle cx="356" cy="621" r="89"/><circle cx="643" cy="621" r="91"/></g><g fill="#0b0b0e"><circle cx="352" cy="617" r="60"/><circle cx="639" cy="617" r="62"/></g></svg>Cat</button>
-  <button data-act="fish" aria-label="Treat"><svg viewBox="1 3 32 28" aria-hidden="true"><path fill="#e89e4f" d="M11 17 2.500 10l2 7-2 7zM9 17c3-10 17-11 22.500 0C26 28 12 27 9 17"/><path d="M17 12.500c2 3 2 6 0 9" fill="none" stroke="#c97a2c" stroke-width="1.600" stroke-linecap="round"/><circle cx="25" cy="15" r="1.700" fill="#2e241f"/></svg>Treat</button>
-  <button data-act="yarn" aria-label="Yarn"><svg viewBox="1 1 38 38" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#d9507f"/><g fill="none" stroke="#f7a9c3" stroke-width="2.200" stroke-linecap="round"><path d="M7 14c9-5 18-3 26 6M5.500 20c10-4 18 0 24 9M17 5c8 2 14 7 17 15M12 7c-1 8 1 19 7 27"/></g></svg>Yarn</button>
-  <button data-act="laser" aria-label="Laser"><svg viewBox="4 4 27 27" aria-hidden="true"><path stroke="#17171b" stroke-width="6.500" stroke-linecap="round" d="m9 26 6-6"/><path stroke="#ff5a5e" stroke-width="1.800" d="m18 17 5-5"/><circle cx="25" cy="10" r="4" fill="#ff383d"/><circle cx="25" cy="10" r="1.500" fill="#ffe3e3"/></svg>Laser</button>
-  <button data-act="perch" aria-label="Perch"><svg viewBox="4 4 26 27" aria-hidden="true"><rect x="5.500" y="17" width="23" height="12" rx="3" fill="#a9c2ac" stroke="#17171b" stroke-width="1.700"/><path fill="#17171b" d="M16 17c-.5-4 .3-6 .8-11l2.900 3h2.500L25 6c.6 5 1.300 7 .8 11z"/></svg>Perch</button>
-  <button data-act="focus" aria-label="Focus"><svg viewBox="4 3 26 27" aria-hidden="true"><circle cx="17" cy="18" r="10" fill="#fffdf8" stroke="#17171b" stroke-width="2.200"/><path fill="#f08a68" d="M17 10.500a7.500 7.500 0 0 1 7.500 7.500H17z"/><path stroke="#17171b" stroke-width="2.400" stroke-linecap="round" d="M17 18v-5M14 5h6"/></svg>Focus</button>
-  <button data-act="duo" aria-label="Duo"><svg viewBox="3 5 28 24" aria-hidden="true"><path fill="#d9c5a1" d="M16 27c-1-6 .2-10 1-17l3.700 5h3.600L28 10c.8 7 2 11 1 17z"/><path fill="#17171b" d="M5 27C4 21 5.200 17 6 10l3.700 5h3.600L17 10c.8 7 2 11 1 17z"/><path stroke="#ffcf56" stroke-width="2.600" stroke-linecap="round" d="M9 20.500h.1m4.800 0h.1"/></svg>Duo</button>
-  <button data-act="sound" aria-label="Sound"><svg viewBox="4 4 27 27" aria-hidden="true"><path fill="#5c5169" stroke="#5c5169" stroke-width="2" stroke-linejoin="round" d="M7 14h4.500l5.500-4.500v15L11.500 20H7z"/><path class="waves" fill="none" stroke="#5c5169" stroke-width="2.400" stroke-linecap="round" d="M20.500 13.500c1.800 2 1.800 5 0 7M24 10.500c3.500 4 3.500 9 0 13"/></svg>Sound</button>
+  <button data-act="cat" aria-expanded="false" aria-controls="panel" aria-label="Your cat" title="Cat (C)"><svg viewBox="150 140 720 740" aria-hidden="true"><path fill="var(--coat,#070709)" stroke="#17171b" stroke-width="26" d="M196 581C215 510 208 466 222 365C235 268 260 155 297 151C342 146 417 300 456 364C465 379 476 372 508 372C538 372 548 379 557 365C610 273 689 134 730 153C773 173 797 361 800 483C802 534 838 574 838 647C838 789 704 866 505 866C309 866 145 781 196 581Z"/><g fill="var(--eyes,#ffcf56)"><circle cx="356" cy="621" r="89"/><circle cx="643" cy="621" r="91"/></g><g fill="#0b0b0e"><circle cx="352" cy="617" r="60"/><circle cx="639" cy="617" r="62"/></g></svg>Cat</button>
+  <button data-act="fish" aria-label="Treat" title="Treat (T)"><svg viewBox="1 3 32 28" aria-hidden="true"><path fill="#e89e4f" d="M11 17 2.500 10l2 7-2 7zM9 17c3-10 17-11 22.500 0C26 28 12 27 9 17"/><path d="M17 12.500c2 3 2 6 0 9" fill="none" stroke="#c97a2c" stroke-width="1.600" stroke-linecap="round"/><circle cx="25" cy="15" r="1.700" fill="#2e241f"/></svg>Treat</button>
+  <button data-act="yarn" aria-label="Yarn" title="Yarn (Y)"><svg viewBox="1 1 38 38" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#d9507f"/><g fill="none" stroke="#f7a9c3" stroke-width="2.200" stroke-linecap="round"><path d="M7 14c9-5 18-3 26 6M5.500 20c10-4 18 0 24 9M17 5c8 2 14 7 17 15M12 7c-1 8 1 19 7 27"/></g></svg>Yarn</button>
+  <button data-act="laser" aria-label="Laser" title="Laser (L)"><svg viewBox="4 4 27 27" aria-hidden="true"><path stroke="#17171b" stroke-width="6.500" stroke-linecap="round" d="m9 26 6-6"/><path stroke="#ff5a5e" stroke-width="1.800" d="m18 17 5-5"/><circle cx="25" cy="10" r="4" fill="#ff383d"/><circle cx="25" cy="10" r="1.500" fill="#ffe3e3"/></svg>Laser</button>
+  <button data-act="perch" aria-label="Perch" title="Perch (P)"><svg viewBox="4 4 26 27" aria-hidden="true"><rect x="5.500" y="17" width="23" height="12" rx="3" fill="#a9c2ac" stroke="#17171b" stroke-width="1.700"/><path fill="#17171b" d="M16 17c-.5-4 .3-6 .8-11l2.900 3h2.500L25 6c.6 5 1.300 7 .8 11z"/></svg>Perch</button>
+  <button data-act="focus" aria-label="Focus" title="Focus (F)"><svg viewBox="4 3 26 27" aria-hidden="true"><circle cx="17" cy="18" r="10" fill="#fffdf8" stroke="#17171b" stroke-width="2.200"/><path fill="#f08a68" d="M17 10.500a7.500 7.500 0 0 1 7.500 7.500H17z"/><path stroke="#17171b" stroke-width="2.400" stroke-linecap="round" d="M17 18v-5M14 5h6"/></svg>Focus</button>
+  <button data-act="duo" aria-label="Duo" title="Duo (D)"><svg viewBox="3 5 28 24" aria-hidden="true"><path fill="#d9c5a1" d="M16 27c-1-6 .2-10 1-17l3.700 5h3.600L28 10c.8 7 2 11 1 17z"/><path fill="#17171b" d="M5 27C4 21 5.200 17 6 10l3.700 5h3.600L17 10c.8 7 2 11 1 17z"/><path stroke="#ffcf56" stroke-width="2.600" stroke-linecap="round" d="M9 20.500h.1m4.800 0h.1"/></svg>Duo</button>
+  <button data-act="sound" aria-label="Sound" title="Sound (M)"><svg viewBox="4 4 27 27" aria-hidden="true"><path fill="#5c5169" stroke="#5c5169" stroke-width="2" stroke-linejoin="round" d="M7 14h4.500l5.500-4.500v15L11.500 20H7z"/><path class="waves" fill="none" stroke="#5c5169" stroke-width="2.400" stroke-linecap="round" d="M20.500 13.500c1.800 2 1.800 5 0 7M24 10.500c3.500 4 3.500 9 0 13"/></svg>Sound</button>
 </div>
 
 <script src="mofu-engine.js"></script>

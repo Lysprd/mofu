@@ -640,7 +640,7 @@
   clock(); setInterval(clock, 10000);
   openNote('kyoto'); front($('#film-win')); pressEyes('cat'); paint();
 
-  { const v = view(), w = box($('#word')); pointer.x = v.r - 60; pointer.y = w.t + w.h * .3; strollAt = performance.now() / 1000 + 1.300; }
+  { const v = view(), w = box($('#word')); pointer.x = v.r - (small() ? 95 : 190); pointer.y = w.t + w.h * .22; strollAt = performance.now() / 1000 + 1.300; }
   boot().then(() => {
     requestAnimationFrame(loop);
     setTimeout(() => { if (!toy && mode === 'follow') say(matchMedia('(hover: hover)').matches ? 'Move your mouse!' : 'Tap anywhere!', 4); }, 1500);

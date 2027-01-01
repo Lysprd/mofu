@@ -10,7 +10,7 @@
   <img src="docs/mofu-logo-light.svg" alt="Mofu" width="210" />
 </picture>
 
-<p><strong>A small cat for your desktop, on Windows and Mac.</strong><br />
+<p><strong>A small cat for your desktop, on Windows, Mac and Linux.</strong><br />
 It runs after your cursor, purrs when you stroke it, naps when you stop,<br />and moves over when you need the screen. Free.</p>
 
 <p>
@@ -18,10 +18,10 @@ It runs after your cursor, purrs when you stroke it, naps when you stop,<br />an
   &nbsp;&middot;&nbsp;
   <a href="https://github.com/Lysprd/mofu/releases/download/v1.5.2/Mofu-1.5.2-macOS.dmg"><strong>Get it for Mac</strong></a>
   &nbsp;&middot;&nbsp;
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.5.2-linux-preview/Mofu-1.5.2-Linux-x64.tar.gz"><strong>Get it for Linux (beta)</strong></a>
+  <br /><br />
   <a href="https://lysprd.github.io/mofu/"><strong>Play with it in your browser</strong></a>
 </p>
-
-<p><sub>New: an <a href="#on-linux-early-preview">early preview for Linux</a>.</sub></p>
 
 <br />
 
@@ -37,7 +37,7 @@ It runs after your cursor, purrs when you stroke it, naps when you stop,<br />an
 |:--|:--|:--|
 | **Windows** | [Installer](https://github.com/Lysprd/mofu/releases/download/v1.5.2/Mofu-1.5.2-Windows-x64-Setup.exe), <!--size:setup-->5.7 MB<!--/--><br />or [portable .zip](https://github.com/Lysprd/mofu/releases/download/v1.5.2/Mofu-1.5.2-Windows-x64.zip), <!--size:zip-->4.0 MB<!--/--> | Windows 10 or 11, 64-bit |
 | **Mac** | [Disk image (.dmg)](https://github.com/Lysprd/mofu/releases/download/v1.5.2/Mofu-1.5.2-macOS.dmg), <!--size:dmg-->9.7 MB<!--/--> | macOS 13 or later, Apple Silicon or Intel |
-| **Linux**, early preview | [Archive (.tar.gz)](https://github.com/Lysprd/mofu/releases/download/v1.5.2-linux-preview/Mofu-1.5.2-Linux-x64.tar.gz), <!--size:linux-->4.6 MB<!--/--> | 64-bit Intel or AMD, glibc 2.34 or later |
+| **Linux**, beta | [Archive (.tar.gz)](https://github.com/Lysprd/mofu/releases/download/v1.5.2-linux-preview/Mofu-1.5.2-Linux-x64.tar.gz), <!--size:linux-->4.6 MB<!--/--> | 64-bit Intel or AMD, glibc 2.34 or later |
 
 The SHA-256 of each file is on the [releases page](https://github.com/Lysprd/mofu/releases) and on [the site](https://lysprd.github.io/mofu/#home).
 
@@ -55,7 +55,7 @@ The SHA-256 of each file is on the [releases page](https://github.com/Lysprd/mof
 
 Later, **Check for updates…** in Mofu’s menu installs new versions for you. If your Mac has a version before 1.5.1, download this one by hand once.
 
-### On Linux (early preview)
+### On Linux (beta)
 
 Unpack the archive, open a terminal in its folder and run `sh install.sh`. It doesn’t need root. Mofu is then in your applications menu.
 

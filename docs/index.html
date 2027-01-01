@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mofu, a free desktop cat for Windows and Mac</title>
-<meta name="description" content="Mofu is a small free cat for your desktop, on Windows and Mac. It follows your cursor, purrs, naps when you stop, and moves over when you need the screen.">
+<title>Mofu, a free desktop cat for Windows, Mac and Linux</title>
+<meta name="description" content="Mofu is a small free cat for your desktop, on Windows, Mac and Linux. It follows your cursor, purrs, naps when you stop, and moves over when you need the screen.">
 <meta name="theme-color" content="#f8f7f4">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://lysprd.github.io/mofu/">
@@ -12,14 +12,14 @@
 <meta property="og:site_name" content="Mofu">
 <meta property="og:url" content="https://lysprd.github.io/mofu/">
 <meta property="og:title" content="There’s a cat loose on your screen">
-<meta property="og:description" content="Mofu is a small free cat for Windows and Mac. Come and play with it in your browser.">
+<meta property="og:description" content="Mofu is a small free cat for Windows, Mac and Linux. Come and play with it in your browser.">
 <meta property="og:image" content="https://lysprd.github.io/mofu/mofu-share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mofu, a small black cat with amber eyes, sitting on its own name with two friends">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="There’s a cat loose on your screen">
-<meta name="twitter:description" content="Mofu is a small free cat for Windows and Mac. Come and play with it in your browser.">
+<meta name="twitter:description" content="Mofu is a small free cat for Windows, Mac and Linux. Come and play with it in your browser.">
 <meta name="twitter:image" content="https://lysprd.github.io/mofu/mofu-share.png">
 <meta name="twitter:image:alt" content="Mofu, a small black cat with amber eyes, sitting on its own name with two friends">
 <link rel="icon" type="image/svg+xml" href="mofu-icon-clean.svg">
@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>document.documentElement.className='js'</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mofu","description":"A small cat for your desktop. It follows your cursor, purrs, naps when you stop, and moves over when you need the screen.","url":"https://lysprd.github.io/mofu/","image":"https://lysprd.github.io/mofu/mofu-share.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, macOS 13 or later, Linux (preview)","downloadUrl":"https://lysprd.github.io/mofu/#home","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Lysprd","url":"https://github.com/Lysprd"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mofu","description":"A small cat for your desktop. It follows your cursor, purrs, naps when you stop, and moves over when you need the screen.","url":"https://lysprd.github.io/mofu/","image":"https://lysprd.github.io/mofu/mofu-share.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, macOS 13 or later, Linux (beta)","downloadUrl":"https://lysprd.github.io/mofu/#home","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Lysprd","url":"https://github.com/Lysprd"}}
 </script>
 <link rel="preload" href="fonts/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -269,7 +269,9 @@ h3{font-weight:900;letter-spacing:-.02em;line-height:1.2;margin:0}
 .shelf{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:clamp(40px,8vw,120px)}
 .os{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(24px,3vw,40px);border-radius:28px;background:var(--washi);color:var(--sumi);box-shadow:0 8px 0 #0e0f15}
 .os.mine{order:-1}
-.os.wide{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,80px);align-items:start}
+.key .tag{background:var(--sumi);color:#fff8e8;padding:3px 9px;margin-left:8px;vertical-align:2px}
+@media (max-width:1240px){.os.wide{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,80px);align-items:start}}
+@media (min-width:1241px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.os{padding:clamp(24px,2.2vw,36px)}.os.wide{display:flex}.os.wide>div{width:100%}.os .key{padding:0 22px}}
 .os.wide ol{margin:0 0 20px}
 .tag{padding:6px 12px;border-radius:99px;background:var(--chip);font-size:14px;font-weight:700;line-height:1.3}
 .os h3{display:flex;align-items:center;gap:12px;font-size:clamp(28px,2.8vw,40px)}
@@ -471,8 +473,9 @@ footer a{padding:4px 0;font-weight:700;text-underline-offset:4px}
     <div class="keys">
       <a class="key" id="get" href="#home"><svg aria-hidden="true" hidden><use/></svg><span>Get Mofu</span></a>
       <a class="key white js-only" id="get-also" href="#home"><svg aria-hidden="true" hidden><use/></svg><span>All downloads</span></a>
+      <a class="key white js-only" id="get-third" href="#home" hidden><svg aria-hidden="true"><use/></svg><span></span></a>
     </div>
-    <p class="meta" id="get-meta">Free, for Windows 10 and 11, and macOS 13 or later. Linux is in early preview.</p>
+    <p class="meta" id="get-meta">Free, for Windows 10 and 11, macOS 13 or later, and Linux (beta).</p>
   </div>
   <svg id="chime" viewBox="0 0 92 250" role="button" tabindex="0" aria-label="Ring the wind chime" title="Ring the chime"><path d="M46 0v44M46 104v38" stroke="#17171b" stroke-width="2.500" fill="none"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#fffdf8" stroke="#fffdf8" stroke-width="9" stroke-linejoin="round"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#bcd8d2"/><path d="M23 78c0-14 6-24 16-28" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 84c5-8 16-8 21 0l6-5v11l-6-5c-5 8-16 8-21-1z" fill="#f08a68"/><circle cx="46" cy="108" r="6" fill="#d99a1c"/><rect x="24" y="138" width="44" height="100" rx="5" fill="#fffdf8"/><rect x="28" y="142" width="36" height="92" rx="3" fill="#f08a68"/><g fill="#17171b" transform="translate(-23 -121) scale(1.5)"><ellipse cx="46" cy="213" rx="7" ry="5.500"/><circle cx="37" cy="205" r="2.800"/><circle cx="43" cy="201" r="2.800"/><circle cx="50" cy="201" r="2.800"/><circle cx="56" cy="205" r="2.800"/></g></svg>
 </section>
@@ -583,7 +586,7 @@ footer a{padding:4px 0;font-weight:700;text-underline-offset:4px}
       <p class="small" style="margin-top:16px;max-width:42ch">That code is the cat you see right now. Copy it, then choose Import in the app’s Studio, under Cat, Profiles. Or send it to a friend.</p>
       </div>
     </div>
-    <figure><div class="photo" data-perch><img src="Mofu-1.3-studio.png" width="1640" height="1200" alt="The Mofu Studio: five starter cats, your own cats and gesture buttons, next to a live preview" loading="lazy"></div><figcaption>The Studio on Windows. It has the same layout on a Mac.</figcaption></figure>
+    <figure><div class="photo" data-perch><img src="Mofu-1.3-studio.png" width="1640" height="1200" alt="The Mofu Studio: five starter cats, your own cats and gesture buttons, next to a live preview" loading="lazy"></div><figcaption>The Studio on Windows. It has the same layout on Mac and Linux.</figcaption></figure>
   </div>
 </section>
 
@@ -667,8 +670,8 @@ footer a{padding:4px 0;font-weight:700;text-underline-offset:4px}
       </article>
       <article class="os wide" data-os="linux" aria-labelledby="os-linux">
         <div>
-          <h3 id="os-linux"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux <span class="tag">Early preview</span></h3>
-          <a class="key" data-file="linux" href="https://github.com/Lysprd/mofu/releases/download/v1.5.2-linux-preview/Mofu-1.5.2-Linux-x64.tar.gz">Try it on Linux</a>
+          <h3 id="os-linux"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux <span class="tag">Beta</span></h3>
+          <a class="key" data-file="linux" href="https://github.com/Lysprd/mofu/releases/download/v1.5.2-linux-preview/Mofu-1.5.2-Linux-x64.tar.gz">Get it for Linux</a>
           <p class="spec">Version <span data-version>1.5.2</span> &middot; <span data-size="linux">4.6 MB</span> &middot; <span data-needs>64-bit Intel or AMD, glibc 2.34 or later</span></p>
           <p>It’s new, and so far we’ve only run it on test machines, never on a real desktop. Expect a few rough edges, and <a href="https://github.com/Lysprd/mofu/issues/new/choose">tell us about them</a>.</p>
         </div>

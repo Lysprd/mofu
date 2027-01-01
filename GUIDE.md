@@ -2,7 +2,7 @@
 
 [Play in your browser](https://lysprd.github.io/mofu/) · [Release 1.5.2](https://github.com/Lysprd/mofu/releases/tag/v1.5.2) · [Overview](README.md) · [Questions](README.md#questions) · [Licences](THIRD_PARTY_LICENSES.md)
 
-Mofu runs on Windows 10 and 11 (64-bit) and on macOS 13 or later (Apple Silicon and Intel). Everything here works on both, unless it says otherwise. A [Linux version](#linux-early-preview) is in early preview.
+Mofu runs on Windows 10 and 11 (64-bit), on macOS 13 or later (Apple Silicon and Intel) and on Linux (64-bit, [in beta](#linux-beta)). Everything here works on Windows and Mac, unless it says otherwise. The Linux section says what is different there.
 
 ---
 
@@ -28,7 +28,7 @@ Unzip `Mofu-1.5.2-Windows-x64.zip` and run `Mofu.exe`. Keep the other files in t
 
 A small cat appears in the menu bar. Its eyes are open when Mofu is awake and closed when it’s paused.
 
-### Linux, early preview
+### Linux, beta
 
 1. Unpack `Mofu-1.5.2-Linux-x64.tar.gz` and open a terminal in its folder.
 2. Run `sh install.sh`. It doesn’t need root.

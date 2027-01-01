@@ -735,18 +735,20 @@
     const ua = navigator.userAgent, get = $('#get'), also = $('#get-also'), meta = $('#get-meta');
     const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
     const mine = phone ? null : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : /Linux/.test(ua) && !/CrOS/.test(ua) ? 'linux' : null;
-    const card = os => $(`.os[data-os=${os}]`), words = { windows: 'Get it for Windows', mac: 'Get it for Mac', linux: 'Try it on Linux' }, icons = { windows: '#i-win', mac: '#i-mac', linux: '#i-linux' };
-    const offer = (a, os) => { a.href = $('.key', card(os)).href; $('span', a).textContent = words[os]; $('use', a).setAttribute('href', icons[os]); show($('svg', a), true); };
+    const card = os => $(`.os[data-os=${os}]`), words = { windows: 'Get it for Windows', mac: 'Get it for Mac', linux: 'Get it for Linux' }, short = { windows: 'Windows', mac: 'Mac', linux: 'Linux <span class="tag">Beta</span>' }, icons = { windows: '#i-win', mac: '#i-mac', linux: '#i-linux' };
+    const offer = (a, os, small) => { a.href = $('.key', card(os)).href; if (small) { $('span', a).innerHTML = short[os]; a.setAttribute('aria-label', words[os] + (os === 'linux' ? ', beta' : '')); a.hidden = false; } else $('span', a).textContent = words[os]; $('use', a).setAttribute('href', icons[os]); show($('svg', a), true); };
     if (mine) {
       const c = card(mine);
       c.classList.add('mine'); c.parentNode.prepend(c);
-      offer(get, mine); if (mine !== 'linux') offer(also, mine === 'mac' ? 'windows' : 'mac');
-      meta.innerHTML = `${mine === 'linux' ? 'Free, in early preview' : 'Free'}. Version ${$('[data-version]', c).textContent}, ${$('[data-size]', c).textContent}, ${$('[data-needs]', c).textContent}. <a href="#${{ windows: 'smartscreen', mac: 'gatekeeper', linux: 'os-linux' }[mine]}">${mine === 'linux' ? 'What works' : 'First launch help'}</a>`;
+      offer(get, mine);
+      const others = ['windows', 'mac', 'linux'].filter(os => os !== mine);
+      offer(also, others[0], true); offer($('#get-third'), others[1], true);
+      meta.innerHTML = `${mine === 'linux' ? 'Free, in beta' : 'Free'}. Version ${$('[data-version]', c).textContent}, ${$('[data-size]', c).textContent}, ${$('[data-needs]', c).textContent}. <a href="#${{ windows: 'smartscreen', mac: 'gatekeeper', linux: 'os-linux' }[mine]}">${mine === 'linux' ? 'What works' : 'First launch help'}</a>`;
     } else {
       $('.shelf').classList.add('any');
       if (phone) {
         $('span', get).textContent = 'Send to my computer'; get.id = 'send';
-        meta.textContent = 'Mofu lives on Windows and Mac computers, not on phones. But you can play with it right here.';
+        meta.textContent = 'Mofu lives on Windows, Mac and Linux computers, not on phones. But you can play with it right here.';
         get.addEventListener('click', async e => {
           e.preventDefault();
           const url = 'https://lysprd.github.io/mofu/';

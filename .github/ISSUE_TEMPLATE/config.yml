@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and answers
+    url: https://github.com/Lysprd/mofu#questions
+    about: First launch warnings, privacy, calls and more.
+  - name: Security problem
+    url: https://github.com/Lysprd/mofu/security/policy
+    about: Please read this first, and don’t post the details in public.

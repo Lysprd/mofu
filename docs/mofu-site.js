@@ -3,7 +3,12 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const stage = $('#stage'), layer = $('#cats'), pill = $('#pill'), fish = $('#fish'), yarn = $('#yarn'), laser = $('#laser');
   const call = $('#call'), rate = $('#rate'), bubble = $('#bubble'), panel = $('#panel'), thread = $('#thread-path'), pupils = $('#pupils');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement, catKey = $('#bar [data-act=cat]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = calm.matches;
+  calm.addEventListener('change', () => { reduced = calm.matches; film.auto(); });
+  // Small per-visitor choices. Storage can be blocked: the page works without it.
+  const keep = { get(k) { try { return localStorage.getItem('mofu-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('mofu-' + k, v); } catch { /* private window */ } } };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const small = () => innerWidth < 700, SIZE = () => small() ? 108 : 172;
 
@@ -13,20 +18,20 @@
   const EYES = [0xffcf56, 0xffbe47, 0x77dfbf, 0x91ceff];
   const EYE_NAMES = ['Natural', 'Amber', 'Jade', 'Sky'];
   const PATTERNS = ['Solid', 'Tabby', 'Spotted', 'Bicolor', 'Calico', 'Tuxedo', 'Siamese'];
-  const WEAR = ['None', 'Jiji', 'Scarf', 'Leaf', 'Beret', 'Tangerine', 'Glasses', 'Bandana', 'Straw hat', 'Crown', 'Headphones', 'Bowtie', 'Sakura'];
+  const WEAR = ['None', 'Bell', 'Scarf', 'Leaf', 'Beret', 'Tangerine', 'Glasses', 'Bandana', 'Straw hat', 'Crown', 'Headphones', 'Bowtie', 'Sakura', 'Winter hat', 'Witch hat', 'Party hat'];
   const PRESETS = {
     Nori: { style: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 0], coat: 0, eyes: 0, acc: 0, fluff: 0 },
-    Mochi: { style: [4, 6, -4, 0, -8, 10, -15, 0, 0, 2, 59, 0], coat: 1, eyes: 2, acc: 3, fluff: 0 },
-    Yuzu: { style: [12, 4, 14, 0, 12, -6, 22, 0, 0, 1, 73, 0], coat: 2, eyes: 1, acc: 2, fluff: 0 },
-    'Peach': { style: [6, 10, 6, 0, 8, 0, 14, 0, 0, 3, 65, 0], coat: 4, eyes: 3, acc: 1, fluff: 0 },
-    'Sesame': { style: [-4, 0, -6, 0, -10, 14, -20, 0, 0, 3, 69, 0], coat: 3, eyes: 2, acc: 0, fluff: 0 },
+    Mochi: { style: [4, 6, -4, 0, 0, 0, 0, 0, 0, 4, 76, 0], coat: 1, eyes: 2, acc: 8, fluff: 25 },
+    Yuzu: { style: [12, 4, 14, 0, 0, 0, 0, 0, 0, 1, 76, 0], coat: 2, eyes: 1, acc: 5, fluff: 0 },
+    Peach: { style: [6, 10, 6, 0, 0, 0, 0, 0, 0, 3, 72, 0], coat: 4, eyes: 3, acc: 12, fluff: 60 },
+    Sesame: { style: [-4, 0, -6, 0, 0, 0, 0, 0, 0, 5, 84, 0], coat: 3, eyes: 2, acc: 11, fluff: 0 },
   };
   const copyLook = l => ({ ...l, style: [...l.style] });
   let look = { ...copyLook(PRESETS.Nori), acc: 1 };
 
-  let mode = 'follow';   // follow | perch | focus | call
+  let mode = 'follow';   // follow | perch | focus | rest (the Focus break) | call
   let toy = null;        // fish | yarn | laser
-  let duo = false, sound = true;
+  let duo = false, sound = true, letterKeys = keep.get('keys') !== 'off', paused = false;
   let engine = null, cats = [];
   let pointer = { x: 0, y: 0, touched: false }, client = null, held = false, press = false;
   let focusEnd = 0, treat = null, queue = 0, ball = null, dot = null, over = null, stay = null;
@@ -98,17 +103,23 @@
   // Hearts, stars, sleep marks, meow bubble and click ring, redrawn from live.go.
   function effects(c, n, cat, t, unit) {
     const h = cat.h;
+    // They hang around his head, a little late so that they float (see crown in live.go).
+    const at = h[2] | 0, hx = (at & 2047) / 2047 * 120, hy = (at >> 11 & 2047) / 2047 * 120;
+    const head = cat.head ||= { x: hx, y: hy, t };
+    const k0 = (h[3] > .08 || h[4] > .08 || h[5] > .08 || h[6] > .2) && t > head.t && t - head.t < .3 ? 1 - Math.exp(-14 * (t - head.t)) : 1;
+    head.x += (hx - head.x) * k0; head.y += (hy - head.y) * k0; head.t = t;
     c.save(); c.scale(n / 120, n / 120);
     if (h[3] > .08) {
       const s = clamp(h[3] * 2.2, .25, 1);
-      c.fillStyle = '#272433'; oval(c, 83, 20, 19 * s, 9 * s);
-      c.fillStyle = '#fff9ec'; oval(c, 83, 20, 18 * s, 8 * s);
-      if (s > .55) { c.fillStyle = '#292639'; for (let i = -1; i < 2; i++) oval(c, 83 + i * 7 * s, 20, 1.4 * s, (1.4 + h[3]) * s); }
+      const bx = clamp(head.x + 27, 21, 99), by = clamp(head.y - 31, 11, 108);
+      c.fillStyle = '#272433'; oval(c, bx, by, 19 * s, 9 * s);
+      c.fillStyle = '#fff9ec'; oval(c, bx, by, 18 * s, 8 * s);
+      if (s > .55) { c.fillStyle = '#292639'; for (let i = -1; i < 2; i++) oval(c, bx + i * 7 * s, by, 1.4 * s, (1.4 + h[3]) * s); }
     }
     if (h[6] > .2) {
       c.globalAlpha = Math.min(1, (h[6] - .2) / .35); c.lineJoin = c.lineCap = 'round';
       for (let i = 0; i < 2; i++) {
-        const a = 72 + i * 8, b = 49 - i * 9 + 2 * Math.sin(t * 2 + i);
+        const a = Math.min(102, head.x + 19) + i * 8, b = Math.max(18, head.y - 17) - i * 9 + 2 * Math.sin(t * 2 + i);
         c.beginPath(); c.moveTo(a - 2, b); c.lineTo(a + 2, b); c.lineTo(a - 2, b + 4); c.lineTo(a + 2, b + 4);
         c.strokeStyle = '#fff9ec'; c.lineWidth = 3.2; c.stroke();
         c.strokeStyle = '#353247'; c.lineWidth = 1.5; c.stroke();
@@ -120,7 +131,7 @@
       for (let i = 0; i < 3; i++) {
         const a = t * 4 + i * 2 * Math.PI / 3, s = clamp(amp * 1.25 - i * .14, 0, 1);
         if (s <= .05) continue;
-        const x = 60 + 20 * Math.cos(a), y = 23 + 5 * Math.sin(a);
+        const x = clamp(head.x, 25, 95) + 20 * Math.cos(a), y = clamp(head.y - 27, 12, 95) + 5 * Math.sin(a);
         c.beginPath();
         if (h[5] > .08) {
           c.fillStyle = '#ffc448'; c.moveTo(x, y - 6 * s);
@@ -144,6 +155,7 @@
 
   // ---------- Sound: everything is synthesised, nothing plays before a first click ----------
   let audio, purrBuf;
+  function wake() { audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); }
   function purr() {
     if (!sound || !audio) return;
     if (!purrBuf) {   // same recipe as writePurr in live.go
@@ -208,7 +220,7 @@
   }
 
   // ---------- Ink paw prints ----------
-  const prints = Array.from({ length: reduced ? 0 : 26 }, () => {
+  const prints = Array.from({ length: 26 }, () => {
     const p = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     p.setAttribute('viewBox', '0 0 20 20');
     p.innerHTML = '<ellipse cx="10" cy="13.500" rx="5" ry="4.200"/><circle cx="3.500" cy="8" r="2"/><circle cx="7.700" cy="4.500" r="2.100"/><circle cx="12.300" cy="4.500" r="2.100"/><circle cx="16.500" cy="8" r="2"/>';
@@ -218,7 +230,7 @@
   function stamp(cat) {
     const x = cat.x, y = feet(cat) - 6, p = cat.print ||= { x, y, side: 1 }, d = Math.hypot(x - p.x, y - p.y);
     if (d > 400) { cat.print = null; return; }
-    if (d < 30 || !prints.length) return;
+    if (d < 30 || reduced) return;
     const a = Math.atan2(y - p.y, x - p.x), el = prints[printI++ % prints.length];
     p.side *= -1; p.x = x; p.y = y;
     el.style.transform = `translate(${x - 7 - Math.sin(a) * 7 * p.side}px,${y - 7 + Math.cos(a) * 7 * p.side}px) rotate(${a + Math.PI / 2}rad)`;
@@ -228,7 +240,7 @@
   // ---------- Where the cat wants to be ----------
   const floor = v => v.b - (small() ? 104 : 118);
   const pinned = () => mode === 'focus';
-  const corner = v => mode === 'call' ? (s => ({ x: s.r - 74, y: s.b - 68 }))(box(stage)) : { x: v.r - (small() ? 66 : 96), y: v.b - (small() ? 132 : 96) };
+  const corner = v => mode === 'call' ? (s => ({ x: s.r - 74, y: Math.min(s.b - 68, floor(v) - 44) }))(box(stage)) : { x: v.r - (small() ? 66 : 96), y: v.b - (small() ? 132 : 96) };
   const ledges = $$('[data-perch]');
   function tops(v) {
     return ledges.filter(e => mode !== 'call' || !stage.contains(e)).map(e => ({ e, ...box(e) }))
@@ -356,12 +368,13 @@
   }
 
   // ---------- Loop: 30 Hz at rest, 10 Hz asleep, like the app ----------
-  let last = 0, drawn = 0, idleAt = 0, lastT = { x: 0, y: 0 }, frames = 0, hzAt = 0, wasHeld = false, lastY = scrollY, landed = null, measured = -9, scrollDist = 0;
+  let last = 0, drawn = 0, due = 0, idleAt = 0, lastT = { x: 0, y: 0 }, frames = 0, hzAt = 0, wasHeld = false, lastY = scrollY, landed = null, measured = -9, scrollDist = 0;
+  let cost = 0, heavy = false;   // seconds spent drawing one frame, smoothed
   const trail = [];
   function loop(ms) {
     requestAnimationFrame(loop);
     const t = ms / 1000;
-    if (document.hidden) { last = t; return; }
+    if (document.hidden || paused) { last = t; frames = 0; hzAt = 0; return; }
     const v = view(), dt = clamp(t - last, .001, .06), roll = scrollY - lastY; last = t; lastY = scrollY;
     if (t - measured > 1.500) { measured = t; measure(); night = box($('.night')).t; }
     if (Math.abs(roll) > 2) {
@@ -393,9 +406,12 @@
     if (Math.hypot(g.x - lastT.x, g.y - lastT.y) > .4 || held || press || cat.cmd || Math.abs(size - cat.size) > .5) idleAt = t;
     lastT = { x: g.x, y: g.y };
     follow(cat, v);
-    const tick = cat.asleep && t - idleAt > 4 ? .1 : t - idleAt > 1.8 ? 1 / 30 : 0;
-    if (t - drawn < tick - .004) { if (pinned() && roll) for (const c of cats) c.dy += roll; return; }
-    const step = t - drawn; drawn = t; frames++;
+    // On a slow phone, an even 30 looks smoother than an uneven 40. Never above 120, like the app.
+    if (cost > .011) heavy = true; else if (cost < .006) heavy = false;
+    const tick = cat.asleep && t - idleAt > 4 ? .1 : heavy || t - idleAt > 1.8 ? 1 / 30 : 1 / 120;
+    due = Math.min(due, drawn + tick);
+    if (t < due - .002) { if (pinned() && roll) for (const c of cats) c.dy += roll; return; }
+    const step = t - drawn; drawn = t; due = Math.max(due, t - tick) + tick; frames++;
     if (t - hzAt > 1) { if (hzAt) rate.textContent = Math.round(frames / (t - hzAt)); frames = 0; hzAt = t; }
     cat.size += (size - cat.size) * Math.min(1, dt * 9);
 
@@ -406,7 +422,7 @@
       if (Math.abs(m) > 1) for (const c of cats) c.dy += m;
     }
     const drag = free && held && wasHeld && Math.hypot(pointer.x - held.x, pointer.y - held.y) > 5;
-    const bx = cat.x, by = cat.y;
+    const bx = cat.x, by = cat.y, began = performance.now();
     cat.step(t, g, { press: free && press, drag });
     wasHeld = !!held; press = false;
     const vx = (cat.x - bx) / Math.max(step, .008), slow = Math.hypot(cat.x - bx, cat.y - by) / Math.max(step, .008) < 160;
@@ -422,48 +438,65 @@
       cats[1].size = cat.size * .86;
       cats[1].step(t, { x: p.x - 124 * away * side, y: p.y + (mode === 'perch' ? 0 : 34) }, {}); stamp(cats[1]);
     }
+    cost += ((performance.now() - began) / 1000 - cost) * .08;
   }
   // Bubble, focus timer and the eyes in the corner, all looking at the cat.
   function follow(cat, v) {
     const head = cat.size * (cat.asleep ? .28 : .6);
     let up = 0;
-    if (mode === 'focus') {
+    if (mode === 'focus' || mode === 'rest') {
       const left = Math.max(0, Math.ceil(focusEnd - performance.now() / 1000));
       if (left === 0) {
-        mode = 'follow'; pill.hidden = true; cat.cmd = 12; note(587.33, .28, .12, 880); paint(); say('Time’s up! Stretch break.', 3.4);
+        if (mode === 'focus') breakTime(); else startFocus('Break’s over. Shh.');
       } else {
-        const txt = `Focus ${String(left / 60 | 0).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+        const txt = `${mode === 'rest' ? 'Break' : 'Focus'} ${String(left / 60 | 0).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
         if (pill.textContent !== txt) pill.textContent = txt;
         pill.style.transform = `translate(${clamp(cat.x - 60, v.l + 8, v.r - 128)}px,${cat.y - head - 38}px)`; up = 40;
       }
     }
-    if (bubble.w) {
-      const x = clamp(cat.x - bubble.w / 2, v.l + 10, v.r - bubble.w - 10), y = clamp(cat.y - head - bubble.h - 18 - up, v.t + 10, v.b - bubble.h - 100);
+    if (bubble.w && bubble.classList.contains('on')) {
+      // Above the head, or under the paws when that would cover something to press.
+      const x = clamp(cat.x - bubble.w / 2, v.l + 10, v.r - bubble.w - 10), keys = pressable();
+      const above = clamp(cat.y - head - bubble.h - 18 - up, v.t + 10, v.b - bubble.h - 100), below = feet(cat) + 22;
+      const free = y => !keys.some(k => x < k.r + 4 && x + bubble.w > k.l - 4 && y < k.b + 4 && y + bubble.h > k.t - 4);
+      const under = !free(above) && below + bubble.h < floor(v) && free(below), y = under ? below : above;
+      bubble.classList.toggle('under', under);
+      bubble.style.visibility = under || free(above) ? '' : 'hidden';
       bubble.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       bubble.style.setProperty('--tail', clamp(cat.x - x, 22, bubble.w - 22).toFixed(0) + 'px');
     }
     if (v.t < 200) { const dx = cat.x - 90, dy = cat.y - 60, d = Math.hypot(dx, dy) || 1; pupils.setAttribute('transform', `translate(${(dx / d * 24).toFixed(1)} ${(dy / d * 24).toFixed(1)})`); }
   }
 
+  let keysAt = -9, keysNow = [];
+  function pressable() {
+    const t = performance.now();
+    if (t - keysAt > 200) { keysAt = t; keysNow = $$('.key,.tab,.verb,#ticket,.hero .meta,header a,#film-key').map(box).filter(b => b.w && b.b > scrollY && b.t < scrollY + innerHeight); }
+    return keysNow;
+  }
+
   // ---------- Actions ----------
+  const seconds = () => performance.now() / 1000;
+  function startFocus(words) { setToy(null); mode = 'focus'; focusEnd = seconds() + 1500; say(words); paint(); }
+  function breakTime() { mode = 'rest'; focusEnd = seconds() + 300; if (cats[0]) cats[0].cmd = 12; note(587.33, .28, .12, 880); paint(); say('Break! Five minutes to play.', 3.4); }
   function setMode(m) {
-    const was = mode;
-    mode = mode === m ? 'follow' : m;
-    if (mode !== 'follow') setToy(null);
-    call.hidden = mode !== 'call'; pill.hidden = mode !== 'focus';
-    if (mode === 'focus') { focusEnd = performance.now() / 1000 + 1500; say('25 minutes. I’ll keep quiet.'); }
+    const was = mode, off = mode === m || m === 'focus' && mode === 'rest';
+    mode = off ? 'follow' : m;
+    if (!off) setToy(null);
+    call.hidden = mode !== 'call';
+    if (mode === 'focus') return startFocus('25 minutes. I’ll keep quiet.');
     if (mode === 'call') say('You’re on a call. I’ll sit here.');
     if (mode === 'perch') {
       const l = ledge(view());
       if (l) stay = { x: l.x, y: l.y, until: performance.now() / 1000 + 2.2 };
       say('Ooh, ledges. Point at one.');
     }
-    if (mode === 'follow' && was !== 'follow') { if (was === 'focus') cats[0].cmd = 12; say(was === 'focus' ? 'Stretch first.' : 'Where to?'); }
+    if (mode === 'follow' && was !== 'follow') { if (was === 'focus') cats[0].cmd = 12; say(was === 'focus' ? 'Stretch first.' : was === 'call' ? 'Bye, Hana!' : 'Where to?'); }
     paint();
   }
   function setToy(k) {
     toy = toy === k ? null : k;
-    if (toy && mode !== 'follow') { mode = 'follow'; call.hidden = pill.hidden = true; }
+    if (toy && mode !== 'rest') { mode = 'follow'; call.hidden = true; }
     treat = stay = null; queue = 0; show(fish, false); show(yarn, toy === 'yarn'); show(laser, toy === 'laser');
     document.body.classList.toggle('lasering', toy === 'laser'); dot = null;
     const v = view();
@@ -483,12 +516,19 @@
   let cuteI = 0;
   const dressed = () => { const c = cats[0]; if (c) c.cmd = 12; say(cute[cuteI++ % cute.length], 1.800); paint(); };
   const code = () => 'MOFU-' + btoa(JSON.stringify({ Name: 'Mofu', Style: look.style, Coat: look.coat, Eyes: look.eyes, Size: 1, Pace: 0, Gap: 0, Mode: 0, Nap: 0, Accessory: look.acc, Fluff: look.fluff || undefined, Fixed: false, Once: false })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  function openPanel(on) { panel.hidden = !on; $('[data-act=cat]').setAttribute('aria-expanded', on); }
+  function openPanel(on, back) {
+    panel.hidden = !on; catKey.setAttribute('aria-expanded', on);
+    if (on) ($('[aria-checked=true]', panel) || $('.close', panel)).focus({ preventScroll: true });
+    else if (back) catKey.focus({ preventScroll: true });
+  }
   const ACT = {
     fish: () => { if (toy === 'fish' && treat) { queue = Math.min(queue + 1, 8); say(queue > 2 ? 'So many fish.' : 'Another one!'); } else { toy = null; setToy('fish'); } },
     yarn: () => setToy('yarn'), laser: () => setToy('laser'),
     perch: () => setMode('perch'), focus: () => setMode('focus'), call: () => setMode('call'),
-    duo: () => setDuo(!duo), cat: () => openPanel(panel.hidden),
+    duo: () => setDuo(!duo), cat: () => openPanel(panel.hidden, true),
+    skip: () => { if (mode === 'focus') breakTime(); },
+    keys() { letterKeys = !letterKeys; keep.set('keys', letterKeys ? 'on' : 'off'); paint(); },
+    pause() { paused = !paused; root.classList.toggle('paused', paused); film.auto(); bubble.classList.remove('on'); paint(); },
     sound: () => { sound = !sound; if (sound) { note(523.25); purr(); } say(sound ? 'Purrr.' : 'Shhh.'); paint(); },
     surprise() {
       const r = (n, o) => Math.floor(Math.random() * n) - o;
@@ -504,7 +544,7 @@
   };
   function perform(k) {
     const c = cats[0];
-    if (mode !== 'follow') setMode(mode);
+    if (mode !== 'follow' && mode !== 'rest') setMode(mode);
     if (toy) setToy(null);
     if (k !== 'trot') stay = { x: c.x, y: feet(c), until: performance.now() / 1000 + (k === 'nap' ? 6 : 3.2) };
     if (k === 'trot') { const v = view(); setToy('yarn'); ball.vx = pointer.x > v.l + v.w / 2 ? -1100 : 1100; ball.vy = -200; return; }
@@ -515,27 +555,33 @@
   }
 
   const hex = c => '#' + c.toString(16).padStart(6, '0');
+  const mark = (b, on) => b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', on);
   function paint() {
-    const on = { fish: toy === 'fish', yarn: toy === 'yarn', laser: toy === 'laser', perch: mode === 'perch', focus: mode === 'focus', call: mode === 'call', duo, sound };
+    const on = { fish: toy === 'fish', yarn: toy === 'yarn', laser: toy === 'laser', perch: mode === 'perch', focus: mode === 'focus' || mode === 'rest', pause: paused, keys: letterKeys, call: mode === 'call', duo, sound };
     $$('[data-act]').forEach(b => { if (b.dataset.act in on && !b.matches('.leave')) b.setAttribute('aria-pressed', on[b.dataset.act]); });
-    $$('[data-coat]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.coat === look.coat));
-    $$('[data-eyes]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.eyes === look.eyes));
-    $$('[data-pattern]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pattern === look.style[9]));
-    $$('[data-wear]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wear === look.acc));
-    $$('[data-preset]').forEach(b => { const p = PRESETS[b.dataset.preset]; b.setAttribute('aria-pressed', p.coat === look.coat && p.eyes === look.eyes && p.acc === look.acc && p.fluff === look.fluff && String(p.style) === String(look.style)); });
+    for (const [k, v] of [['coat', look.coat], ['eyes', look.eyes], ['pattern', look.style[9]], ['wear', look.acc]]) $$(`[data-${k}]`).forEach(b => mark(b, +b.dataset[k] === v));
+    $$('[data-preset]').forEach(b => { const p = PRESETS[b.dataset.preset]; mark(b, p.coat === look.coat && p.eyes === look.eyes && p.acc === look.acc && p.fluff === look.fluff && String(p.style) === String(look.style)); });
+    // One stop per group for the Tab key, arrows inside it.
+    $$('[role=radiogroup]', panel).forEach(g => { const all = $$('button', g), at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; all.forEach(b => { b.tabIndex = b === at ? 0 : -1; }); });
+    pill.hidden = mode !== 'focus' && mode !== 'rest';
+    $('[data-act=skip]').hidden = mode !== 'focus';
+    $('.tab[data-act=call] span').textContent = mode === 'call' ? 'Leave call' : 'Join a call';
+    $('.tab[data-act=duo] span').textContent = duo ? 'Say goodbye' : 'Bring a friend';
     const f = $('#fluff'), soft = look.fluff <= 0 ? 'Smooth' : look.fluff >= 100 ? 'Angora' : look.fluff + '%';
     f.value = look.fluff; f.style.setProperty('--v', look.fluff + '%'); f.setAttribute('aria-valuetext', soft); f.nextElementSibling.textContent = soft;
     $('#ticket code').textContent = code();
-    const me = $('[data-act=cat]'); me.style.setProperty('--coat', hex(COATS[look.coat])); me.style.setProperty('--eyes', hex(EYES[look.eyes]));
+    const me = catKey; me.style.setProperty('--coat', hex(COATS[look.coat])); me.style.setProperty('--eyes', hex(EYES[look.eyes]));
   }
 
   // ---------- Controls ----------
-  $('#coats').innerHTML = COATS.map((c, i) => `<button class="dot" data-coat="${i}" style="--c:${hex(c)}" aria-label="${COAT_NAMES[i]}" title="${COAT_NAMES[i]}"></button>`).join('');
-  $('#eyes').innerHTML = EYES.map((c, i) => `<button class="dot eye" data-eyes="${i}" style="--c:${hex(c)}" aria-label="${EYE_NAMES[i]}" title="${EYE_NAMES[i]}"></button>`).join('');
-  $('#patterns').innerHTML = PATTERNS.map((p, i) => `<button data-pattern="${i}">${p}</button>`).join('');
-  $('#wear').innerHTML = WEAR.map((p, i) => `<button data-wear="${i}">${p}</button>`).join('');
+  $('#coats').innerHTML = COATS.map((c, i) => `<button class="dot" role="radio" data-coat="${i}" style="--c:${hex(c)}" aria-label="${COAT_NAMES[i]}" title="${COAT_NAMES[i]}"></button>`).join('');
+  $('#eyes').innerHTML = EYES.map((c, i) => `<button class="dot eye" role="radio" data-eyes="${i}" style="--c:${hex(c)}" aria-label="${EYE_NAMES[i]}" title="${EYE_NAMES[i]}"></button>`).join('');
+  $('#patterns').innerHTML = PATTERNS.map((p, i) => `<button role="radio" data-pattern="${i}">${p}</button>`).join('');
+  $('#wear').innerHTML = WEAR.map((p, i) => `<button role="radio" data-wear="${i}">${p}</button>`).join('');
 
-  $('#fluff').addEventListener('input', e => { look.fluff = +e.target.value; idleAt = performance.now() / 1000; paint(); });
+  $$('.faces button').forEach(b => b.setAttribute('role', 'radio'));
+
+  $('#fluff').addEventListener('input', e => { look.fluff = +e.target.value; idleAt = seconds(); paint(); });
   $('#fluff').addEventListener('change', () => { if (cats.length) dressed(); });
 
   document.addEventListener('click', e => {
@@ -546,6 +592,7 @@
     if (d.note) return openNote(d.note);
     if (d.eyesOn) { $('.chat').classList.toggle('cat', d.eyesOn === 'cat'); pressEyes(d.eyesOn); pop(); return; }
     if (!cats.length) return;
+    if (paused && d.act !== 'pause' && d.act !== 'cat' && d.act !== 'keys') ACT.pause();
     const peg = springs.find(s => s.el === b);
     if (peg) ring(peg); else if (d.act !== 'surprise') pop();
     if (d.act) ACT[d.act](b);
@@ -556,20 +603,33 @@
     else if (d.wear) { look.acc = b.matches('.peg') && look.acc === +d.wear ? 0 : +d.wear; dressed(); }
     else if (d.preset) { look = copyLook(PRESETS[d.preset]); dressed(); say(`I’m ${d.preset} now.`); }
   });
+  // Arrows move inside a group of choices, and the cat changes at once.
+  panel.addEventListener('keydown', e => {
+    const g = e.target.closest('[role=radiogroup]'), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!g || !step && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const all = $$('button', g), i = all.indexOf(e.target), n = all.length;
+    const b = all[e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + step + n) % n];
+    b.focus(); b.click();
+  });
+  // Leaving the panel with the keyboard closes it, so it never hides what comes next.
+  document.addEventListener('focusin', e => { if (!panel.hidden && !e.target.closest('#panel,#bar [data-act=cat]')) openPanel(false); });
   const KEYS = { c: 'cat', t: 'fish', y: 'yarn', l: 'laser', p: 'perch', f: 'focus', d: 'duo', m: 'sound', s: 'surprise' };
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.defaultPrevented) return;
     if (e.target && (e.target.isContentEditable || (e.target.type !== 'range' && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))) return;
     if (e.key === 'Escape') {
-      if (!panel.hidden) { openPanel(false); $('[data-act=cat]').focus(); }
+      if (!panel.hidden) { openPanel(false, true); }
       else if (toy) setToy(null);
       else if (mode !== 'follow') setMode(mode);
       return;
     }
+    // Letters stay out of the way of links, text, and anything someone is selecting.
+    if (!letterKeys || paused || e.target.closest?.('a,summary,video') || !getSelection().isCollapsed) return;
     const act = KEYS[e.key.toLowerCase()];
     if (act && cats.length) {
       e.preventDefault();
-      if (sound || act === 'sound') { audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); }
+      if (sound || act === 'sound') wake();
       if (act !== 'surprise') pop();
       ACT[act]();
     }
@@ -578,13 +638,16 @@
   $('#chime').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (sound) { audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); }
+      if (sound) wake();
       const s = springs.find(q => q.el === $('#chime')); if (s) ring(s);
     }
   });
 
   // ---------- Pointer ----------
   let was = null;
+  const TEXT = 'p,h1,h2,h3,li,dt,dd,code,figcaption,img';
+  // Text can be selected. Stroking the cat from an empty spot doesn't select the page.
+  addEventListener('selectstart', e => { if (held) e.preventDefault(); });
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     over = e.target.closest?.('#bar,#panel') || null;
@@ -592,19 +655,22 @@
     if (was) { const d = Math.max(4, e.timeStamp - was.t); brush(e.pageX, e.pageY, (e.clientX - was.x) / d * 1000); }
     was = { x: e.clientX, y: e.clientY, t: e.timeStamp };
   }, { passive: true });
+  // Browsers only let sound start on a press. On a touch screen that's when the finger lifts.
+  const wakeFor = e => { if (sound || e.target.closest?.('[data-act=sound]')) wake(); };
+  addEventListener('pointerup', wakeFor);
   addEventListener('pointerdown', e => {
-    if (sound || e.target.closest('[data-act=sound]')) { audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); }
+    if (e.pointerType === 'mouse') wakeFor(e);
     const own = e.target.closest('button,a,.bar,#bar,#panel,#yarn');
     if (e.pointerType !== 'mouse' && !own) { client = null; pointer.goal = null; pointer.touched = true; lastTouch = performance.now() / 1000; pointer.x = e.pageX; pointer.y = e.pageY; }
     const s = springs.find(q => q.el.contains(e.target) && !q.el.matches('button'));
     if (s) ring(s);
-    if (e.button || own || e.target.closest('.win,p,h1,h2,h3,li,img')) return;
+    if (paused || e.button || own || e.target.closest('.win,summary,details,footer,.os,' + TEXT)) return;
     held = { x: e.pageX, y: e.pageY }; press = true;
   });
   for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { held = false; });
   addEventListener('dblclick', e => {
-    if (!cats.length || e.target.closest('button,a,.bar,#bar,#panel,#yarn,.win,input,textarea,[contenteditable]')) return;
-    if (mode !== 'follow') setMode(mode);
+    if (!cats.length || paused || e.target.closest('button,a,.bar,#bar,#panel,#yarn,.win,input,textarea,summary,details,footer,.os,[contenteditable],' + TEXT)) return;
+    if (mode !== 'follow' && mode !== 'rest') setMode(mode);
     toy = 'fish'; queue = 0; show(yarn, false); show(laser, false); document.body.classList.remove('lasering');
     drop(view(), { x: e.pageX, y: e.pageY }); say('Fish!'); paint();
   });
@@ -626,7 +692,7 @@
   $$('.win', stage).forEach(w => {
     w.addEventListener('pointerdown', () => front(w));
     $('.bar', w).addEventListener('pointerdown', e => {
-      if (e.button) return;
+      if (e.button || e.target.closest('button')) return;
       const s = stage.getBoundingClientRect(), r = w.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top, bar = e.currentTarget, rim = stage.clientLeft;
       bar.setPointerCapture(e.pointerId); e.preventDefault();
       bar.onpointermove = m => {
@@ -651,6 +717,65 @@
   // Scrolling away hangs up.
   new IntersectionObserver(([e]) => { if (!e.isIntersecting && mode === 'call') setMode('call'); }).observe(stage);
 
+  // ---------- The film: loaded and played only while it's on screen ----------
+  const film = (() => {
+    const v = $('#film'), key = $('#film-key');
+    let near = false, choice = null;   // choice: what the visitor asked for, it wins over autoplay
+    const draw = () => { key.classList.toggle('on', !v.paused); key.setAttribute('aria-label', v.paused ? 'Play the film' : 'Pause the film'); };
+    const auto = () => { if (near && !paused && (choice ?? !(reduced || navigator.connection?.saveData))) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener('play', draw); v.addEventListener('pause', draw);
+    key.addEventListener('click', () => { choice = v.paused; if (choice && paused) ACT.pause(); auto(); });
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; auto(); }, { threshold: .25 }).observe(v);
+    return { auto };
+  })();
+
+  // ---------- The right download first ----------
+  // The links, the version and the sizes are read from the cards at the bottom.
+  {
+    const ua = navigator.userAgent, get = $('#get'), also = $('#get-also'), meta = $('#get-meta');
+    const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    const mine = phone ? null : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : /Linux/.test(ua) && !/CrOS/.test(ua) ? 'linux' : null;
+    const card = os => $(`.os[data-os=${os}]`), words = { windows: 'Get it for Windows', mac: 'Get it for Mac', linux: 'Try it on Linux' }, icons = { windows: '#i-win', mac: '#i-mac', linux: '#i-linux' };
+    const offer = (a, os) => { a.href = $('.key', card(os)).href; $('span', a).textContent = words[os]; $('use', a).setAttribute('href', icons[os]); show($('svg', a), true); };
+    if (mine) {
+      const c = card(mine);
+      c.classList.add('mine'); c.parentNode.prepend(c);
+      offer(get, mine); if (mine !== 'linux') offer(also, mine === 'mac' ? 'windows' : 'mac');
+      meta.innerHTML = `${mine === 'linux' ? 'Free, in early preview' : 'Free'}. Version ${$('[data-version]', c).textContent}, ${$('[data-size]', c).textContent}, ${$('[data-needs]', c).textContent}. <a href="#${{ windows: 'smartscreen', mac: 'gatekeeper', linux: 'os-linux' }[mine]}">${mine === 'linux' ? 'What works' : 'First launch help'}</a>`;
+    } else {
+      $('.shelf').classList.add('any');
+      if (phone) {
+        $('span', get).textContent = 'Send to my computer'; get.id = 'send';
+        meta.textContent = 'Mofu lives on Windows and Mac computers, not on phones. But you can play with it right here.';
+        get.addEventListener('click', async e => {
+          e.preventDefault();
+          const url = 'https://lysprd.github.io/mofu/';
+          try { if (navigator.share) { await navigator.share({ title: 'Mofu', text: 'A small cat for my computer', url }); return; } } catch (err) { if (err.name === 'AbortError') return; }
+          try { await navigator.clipboard.writeText(url); $('span', get).textContent = 'Link copied'; setTimeout(() => { $('span', get).textContent = 'Send to my computer'; }, 2000); } catch { location.hash = 'home'; }
+        });
+      }
+    }
+  }
+  // A link to a question opens it.
+  // A shared link, mofu/#MOFU-…, dresses the cat of this page. The code never leaves the browser.
+  const visit = () => {
+    const m = /^#MOFU-([\w-]{8,1400})$/.exec(location.hash);
+    if (!m) return;
+    let p;
+    try { p = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return; }
+    const whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high, s = p && p.Style;
+    const most = [50, 50, 50, 50, 50, 50, 50, 16777216, 16777216, 6, 101, 16777216];
+    if (!Array.isArray(s) || s.length !== 12 || !s.every((v, i) => whole(v, i < 7 ? -most[i] : 0, most[i]))) return;
+    if (!whole(p.Coat, 0, COATS.length - 1) || !whole(p.Eyes, 0, EYES.length - 1) || !whole(p.Accessory || 0, 0, WEAR.length - 1) || !whole(p.Fluff || 0, 0, 100)) return;
+    look = { coat: p.Coat, eyes: p.Eyes, acc: p.Accessory || 0, fluff: p.Fluff || 0, style: s };
+    const hello = (n = 0) => { if (cats.length) { dressed(); say('A friend sent me to you.', 5); } else if (n < 40) setTimeout(hello, 300, n + 1); };
+    hello();
+  };
+  addEventListener('hashchange', visit); visit();
+  const reveal = () => { const d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'center' }); } };
+  addEventListener('hashchange', reveal); reveal();
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) reveal(); });
+
   const NOTES = {
     today: '<h3>Today</h3><ul class="todo"><li class="done">Reply to Hana about the print proofs</li><li>Finish the second chapter</li><li>Water the plants</li><li>Leave the desk before seven</li></ul><p>Type anything here. Mofu reacts to your cursor and never sees your keystrokes.</p>',
     kyoto: '<h3>Kyoto, in March</h3><p>Two nights near Demachiyanagi. Walk up the river in the morning, before the bikes.</p><p>Bring the small camera. Ask about the paper shop behind the shrine.</p>',
@@ -666,6 +791,6 @@
   { const v = view(), w = box($('#word')); pointer.x = v.r - (small() ? 95 : 190); pointer.y = w.t + w.h * .22; strollAt = performance.now() / 1000 + 1.300; }
   boot().then(() => {
     requestAnimationFrame(loop);
-    setTimeout(() => { if (!toy && mode === 'follow') say(matchMedia('(hover: hover)').matches ? 'Move your mouse!' : 'Tap anywhere!', 4); }, 1500);
-  }).catch(err => { console.error('Mofu engine:', err); });
+    setTimeout(() => { if (!toy && mode === 'follow' && !paused) say(matchMedia('(hover: hover)').matches ? 'Move your mouse!' : 'Tap anywhere!', 4); }, 1500);
+  }).catch(err => { root.classList.add('still'); console.error('Mofu engine:', err); });
 })();

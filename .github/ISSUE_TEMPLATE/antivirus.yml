@@ -1,0 +1,39 @@
+name: My antivirus flags Mofu
+description: An antivirus, a browser or Windows blocked the download or the app.
+labels: [antivirus]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for checking. Please keep your antivirus on, and leave the file blocked for now.
+        If Windows only shows a blue “Windows protected your PC” screen, [this explains it](https://github.com/Lysprd/mofu#why-does-windows-show-a-blue-warning).
+  - type: input
+    id: tool
+    attributes:
+      label: Which antivirus?
+      placeholder: Microsoft Defender, Avast, VirusTotal…
+    validations:
+      required: true
+  - type: input
+    id: alert
+    attributes:
+      label: What does it say, exactly?
+      placeholder: The name of the alert
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: Which file, and where did you get it?
+      placeholder: Mofu-1.5.2-Windows-x64-Setup.exe, from the releases page
+    validations:
+      required: true
+  - type: input
+    id: sha
+    attributes:
+      label: SHA-256 of your file, if you can
+      description: "On Windows, in PowerShell: Get-FileHash, a space, then the file. On a Mac, in Terminal: shasum -a 256, a space, then the file."
+  - type: input
+    id: link
+    attributes:
+      label: VirusTotal link, if you have one

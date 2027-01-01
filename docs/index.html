@@ -3,20 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mofu, a small cat for your desktop</title>
-<meta name="description" content="A desktop cat for macOS and Windows. Follows your cursor, purrs, naps when you stop, and moves over when you need the screen. Native and 100% local.">
-<meta name="theme-color" content="#f8f5ec">
-<meta property="og:title" content="Mofu, a small cat for your desktop">
-<meta property="og:description" content="Follows your cursor, purrs, naps when you stop, and moves over when you need the screen. Native and 100% local.">
-<meta property="og:image" content="https://lysprd.github.io/mofu/Mofu-1.3-studio.png">
+<title>Mofu, a free desktop cat for Windows and Mac</title>
+<meta name="description" content="Mofu is a small free cat for your desktop, on Windows and Mac. It follows your cursor, purrs, naps when you stop, and moves over when you need the screen.">
+<meta name="theme-color" content="#f8f7f4">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://lysprd.github.io/mofu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mofu">
+<meta property="og:url" content="https://lysprd.github.io/mofu/">
+<meta property="og:title" content="There’s a cat loose on your screen">
+<meta property="og:description" content="Mofu is a small free cat for Windows and Mac. Come and play with it in your browser.">
+<meta property="og:image" content="https://lysprd.github.io/mofu/mofu-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mofu, a small black cat with amber eyes, sitting on its own name with two friends">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="There’s a cat loose on your screen">
+<meta name="twitter:description" content="Mofu is a small free cat for Windows and Mac. Come and play with it in your browser.">
+<meta name="twitter:image" content="https://lysprd.github.io/mofu/mofu-share.png">
+<meta name="twitter:image:alt" content="Mofu, a small black cat with amber eyes, sitting on its own name with two friends">
 <link rel="icon" type="image/svg+xml" href="mofu-icon-clean.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>document.documentElement.className='js'</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mofu","description":"A small cat for your desktop. It follows your cursor, purrs, naps when you stop, and moves over when you need the screen.","url":"https://lysprd.github.io/mofu/","image":"https://lysprd.github.io/mofu/mofu-share.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, macOS 13 or later, Linux (preview)","downloadUrl":"https://lysprd.github.io/mofu/#home","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Lysprd","url":"https://github.com/Lysprd"}}
+</script>
 <link rel="preload" href="fonts/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Zen Maru Gothic";src:url(fonts/zen-maru-gothic-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Zen Maru Gothic";src:url(fonts/zen-maru-gothic-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Zen Maru Gothic";src:url(fonts/zen-maru-gothic-900.woff2) format("woff2");font-weight:900;font-display:swap}
 :root{
-  --washi:#f8f5ec;--card:#fffdf8;--sumi:#17171b;--soft:#55524a;
+  --washi:#f8f7f4;--card:#fff;--sumi:#17171b;--soft:#55524a;--line:#e5e3dd;--chip:#f0eee9;
   --amber:#ffcf56;--amber-d:#d99a1c;--coral:#f08a68;--coral-d:#c95b3b;--sage:#a9c2ac;--sage-d:#6f9079;--pine:#3f5f4d;--night:#20222c;
   --text:"Zen Maru Gothic",ui-rounded,system-ui,sans-serif;--ui:system-ui,-apple-system,"Segoe UI",sans-serif;
   --boing:cubic-bezier(.34,1.56,.64,1);
@@ -24,9 +43,9 @@
   --gut:clamp(20px,5vw,84px);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--night)}
-body{margin:0;position:relative;background:var(--washi);color:var(--sumi);font:500 18px/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip;user-select:none;-webkit-user-select:none}
-#code,input,code{user-select:text;-webkit-user-select:text}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding:24px 0 136px;background:var(--night)}
+body{margin:0;position:relative;background:var(--washi);color:var(--sumi);font:500 18px/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,#bar,.menubar,.bar,#pill,#bubble,#word,#chime,.names{user-select:none;-webkit-user-select:none}
 h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
 h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1;text-wrap:balance}
 h2{font-size:clamp(40px,6.2vw,92px)}
@@ -34,15 +53,23 @@ p{text-wrap:pretty}
 a{color:inherit}
 img{max-width:100%}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--sumi);outline-offset:4px;border-radius:12px}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;box-shadow:0 0 0 3px #fff;border-radius:12px}
+.key:focus-visible{box-shadow:0 8px 0 var(--e),0 0 0 3px #fff;border-radius:22px}
+.skip{position:absolute;left:16px;top:0;z-index:90;padding:12px 18px;border-radius:0 0 16px 16px;background:var(--sumi);color:#fff8e8;font-weight:700;translate:0 -110%}
+.skip:focus{translate:0 0}
+html:not(.js) :is(#bar,#chime,#bubble,.js-only,#stage,.tabs){display:none}
+.still :is(#bar,#bubble,.js-only){display:none}
+.js .no-js{display:none}
+.paused *,.paused *::before,.paused *::after{animation-play-state:paused!important}
+.small{font-size:16px;line-height:1.5}
 [hidden]{display:none!important}
 .big{font-size:clamp(18px,1.6vw,22px);max-width:36ch}
-section{position:relative;padding:clamp(90px,11vw,170px) var(--gut)}
+section{position:relative;padding:clamp(88px,11vw,168px) var(--gut)}
 .wave{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(36px,7vw,110px);display:block;pointer-events:none}
 
 /* Things that live over the page */
 #prints,#cats{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#prints{z-index:40}#cats{z-index:70}
+#prints{z-index:40}#cats{z-index:70}#panel{z-index:80}
 #prints svg{position:absolute;left:0;top:0;width:15px;opacity:0;fill:var(--sumi)}
 #prints .pale{fill:#fff}
 #prints .on{animation:print 3.6s linear}
@@ -60,6 +87,8 @@ section{position:relative;padding:clamp(90px,11vw,170px) var(--gut)}
 .lasering #bar *{cursor:pointer!important}
 #bubble{position:absolute;left:0;top:0;z-index:71;pointer-events:none;width:max-content;max-width:230px;background:var(--card);color:var(--sumi);font-weight:700;font-size:15.500px;line-height:1.3;padding:9px 15px 10px;border-radius:18px;box-shadow:0 0 0 2.500px var(--sumi)}
 #bubble>span{display:block;overflow-wrap:anywhere}
+#bubble.under::after{bottom:auto;top:-9px;rotate:225deg}
+#bubble.under{transform-origin:50% -20%}
 #bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-9px;width:14px;height:14px;margin-left:-7px;background:var(--card);border:solid var(--sumi);border-width:0 2.500px 2.500px 0;rotate:45deg;border-radius:0 0 4px 0}
 #bubble{opacity:0;scale:.5;transform-origin:50% 120%;transition:opacity .12s,scale .14s}
 #bubble.on{opacity:1;scale:1;transition:opacity .08s,scale .5s var(--spring)}
@@ -72,14 +101,14 @@ section{position:relative;padding:clamp(90px,11vw,170px) var(--gut)}
 .key:nth-child(even):hover{rotate:1.500deg}
 .key:active,.key[aria-pressed=true]{translate:0 7px;rotate:0deg;box-shadow:0 1px 0 var(--e);transition-duration:.07s}
 .key.ink{--f:var(--sumi);--e:#4d4a45;color:#fff8e8}
-.key.white{--f:var(--card);--e:#c9c1ae}
+.key.white{--f:var(--card);--e:#cfccc3}
 .keys{display:flex;flex-wrap:wrap;gap:12px 14px}
 
 header{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px var(--gut)}
 #face{width:58px;height:58px;overflow:visible;display:block;transition:rotate .5s var(--spring),scale .5s var(--spring)}
 a:hover>#face{rotate:-10deg;scale:1.12}
 header nav{display:flex;gap:8px}
-header nav a{min-height:44px;padding:0 18px;border-radius:22px;display:flex;align-items:center;font-weight:700;font-size:16px;text-decoration:none;background:var(--card);transition:rotate .45s var(--spring),background .15s}
+header nav a{white-space:nowrap;min-height:44px;padding:0 18px;border-radius:22px;display:flex;align-items:center;font-weight:700;font-size:16px;text-decoration:none;background:var(--card);transition:rotate .45s var(--spring),background .15s}
 header nav a:hover{rotate:-3deg;background:var(--amber)}
 
 /* Morning */
@@ -93,12 +122,13 @@ header nav a:hover{rotate:-3deg;background:var(--amber)}
 .hero .txt{position:absolute;left:var(--gut);top:clamp(98px,12.500vh,150px);max-width:720px;pointer-events:none}
 .hero .txt a,.hero .txt button{pointer-events:auto}
 .hero h1{font-size:clamp(40px,min(5.4vw,8.4vh),84px)}
-.hero .big{margin:18px 0 22px}
-#word{position:absolute;z-index:-1;left:50%;bottom:clamp(104px,14.500vh,150px);width:min(88vw,124vh);translate:-50% 0;overflow:visible;fill:var(--sumi)}
+.hero .big{margin:16px 0 24px}
+.hero .meta{margin-top:12px;font-weight:700;font-size:15px;line-height:1.5}
+#word{position:absolute;z-index:-1;left:50%;bottom:clamp(104px,14.500vh,150px);width:min(84vw,112vh);translate:-50% 0;overflow:visible;fill:var(--sumi)}
 #word g{transform-box:fill-box;transform-origin:50% 100%;cursor:pointer;animation:grow .9s var(--spring) backwards;animation-delay:calc(var(--i)*80ms + 150ms)}
 @keyframes grow{from{translate:0 110%}}
 .fore{position:absolute;left:0;bottom:0;width:100%;height:clamp(150px,22vh,230px);z-index:0;pointer-events:none}
-#chime{position:absolute;right:calc(var(--gut) + clamp(200px,17vw,270px));top:-8px;width:clamp(58px,6.500vw,92px);transform-origin:50% 0;cursor:pointer;z-index:4;overflow:visible}
+#chime{position:absolute;right:calc(var(--gut) + 464px);top:-8px;width:clamp(58px,6.500vw,92px);transform-origin:50% 0;cursor:pointer;z-index:4;overflow:visible}
 
 /* Verbs */
 .verbs{background:var(--washi);padding-top:clamp(70px,8vw,120px);padding-bottom:clamp(150px,18vw,280px)}
@@ -135,6 +165,7 @@ header nav a:hover{rotate:-3deg;background:var(--amber)}
 .side button{text-align:left;padding:6px 9px;border-radius:7px}
 .side button[aria-pressed=true]{background:#dedbd3;font-weight:600}
 #note{padding:2px 24px 20px;font-size:14px;line-height:1.6;outline:0;overflow:auto;user-select:text;-webkit-user-select:text}
+#note:focus-visible{outline:3px solid var(--sumi);outline-offset:-5px}
 #note h3{font:700 20px/1.3 var(--ui);margin:4px 0 8px;letter-spacing:-.01em}
 #note p{margin-top:10px;color:#4a4843}
 #note ul{padding-left:20px}
@@ -144,14 +175,22 @@ header nav a:hover{rotate:-3deg;background:var(--amber)}
 #note .todo .done{color:#76726a}
 #note .todo .done::before{background:var(--sumi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.6 8.3 2.3 2.3 4.5-5' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
 #film-win{left:47%;top:27%;width:49%}
-#film-win img{display:block;width:100%;height:auto}
-#call{position:absolute;inset:0;z-index:10;background:#26282b;color:#f3f1ec;padding:44px 16px 74px;display:grid;grid-template:1fr/1.7fr 1fr;gap:10px}
+#film-win video,.still-film video{display:block;width:100%;height:auto;background:#e9ece8}
+#film-key{margin:0 -13px 0 auto;width:48px;height:38px;display:grid;place-items:center}
+#film-key:focus-visible{outline-offset:-4px}
+#film-key svg{width:22px;fill:currentColor}
+#film-key .stop,#film-key.on .go{display:none}#film-key.on .stop{display:block}
+.still-film{border:10px solid var(--card);border-radius:30px;overflow:hidden}
+#call{position:absolute;inset:0;z-index:10;background:#26282b;color:#f3f1ec;padding:96px 16px 16px;display:grid;grid-template:1fr/1.7fr 1fr;gap:10px}
 #call>div,#call .others>div{position:relative;border-radius:14px;background:var(--b);display:grid;place-items:center;overflow:hidden;min-height:0}
 #call>div svg{height:62%;align-self:end}
 #call .others{background:none;border-radius:0;grid-template-rows:1fr 1fr;gap:10px;place-items:stretch}
 #call .others svg{justify-self:center}
 #call span{position:absolute;left:12px;bottom:10px;padding:2px 9px;border-radius:7px;background:#0000008c;font-size:12px}
-#call .leave{position:absolute;left:50%;bottom:18px;translate:-50% 0;background:#d8433b;color:#fff;font-weight:600;padding:9px 20px;border-radius:12px}
+#call h3{position:absolute;left:20px;top:40px;font:600 16px/44px var(--ui);letter-spacing:0}
+#call .leave{position:absolute;right:16px;top:40px;background:#c5352d;color:#fff;font-weight:600;min-height:44px;padding:0 24px;border-radius:12px}
+
+.work .note{margin-top:40px;max-width:46em}
 
 /* Washing line */
 .line{background:var(--coral);padding-top:clamp(30px,3vw,60px);padding-bottom:0}
@@ -167,32 +206,35 @@ header nav a:hover{rotate:-3deg;background:var(--amber)}
 .peg:hover img{scale:1.07}
 .peg b{display:inline-block;font-weight:900;padding:5px 13px 7px;border-radius:13px;transition:background .15s}
 .peg[aria-pressed=true] b{background:var(--sumi);color:#fff8e8}
-.gang{margin-top:clamp(50px,7vw,110px);display:flex;justify-content:center;align-items:end;gap:clamp(0px,1.500vw,26px)}
-.gang button{flex:0 1 220px;min-width:0;position:relative;height:clamp(54px,12.500vw,184px);overflow:hidden}
-.gang img{position:absolute;left:0;top:0;width:100%;translate:0 34%;transition:translate .6s var(--spring)}
-.gang button:hover img,.gang button:focus-visible img,.gang button[aria-pressed=true] img{translate:0 2%}
+.line{z-index:1}
+.gang{margin-top:clamp(56px,7vw,112px);display:flex;justify-content:center;gap:clamp(0px,1.500vw,24px)}
+.gang button{flex:0 1 220px;min-width:0;position:relative}
+.gang span{position:relative;display:block;height:clamp(72px,12.500vw,184px);overflow:hidden}
+/* The head sits left of centre in these pictures, the tail on the right. */
+.gang img{position:absolute;left:50%;top:0;width:var(--w,118%);max-width:none;margin-left:calc(var(--w,118%)*-.31);translate:0 17%;transition:translate .6s var(--spring)}
+.gang button:is(:hover,:focus-visible,[aria-pressed=true]) img{translate:0 4%}
+.gang b{position:absolute;left:50%;top:calc(100% + 12px);translate:-50% 0;font-weight:900;font-size:clamp(14px,1.500vw,20px);line-height:1.2;padding:6px 14px 8px;border-radius:14px;transition:background .15s}
+.gang [aria-pressed=true] b{background:var(--sumi);color:#fff8e8}
 
 /* Studio */
-.studio{overflow-x:clip;background:var(--washi);padding-top:26px;padding-bottom:clamp(150px,18vw,270px)}
-.names{display:flex;justify-content:center;gap:clamp(0px,1.500vw,26px);margin-bottom:clamp(80px,10vw,150px);font-weight:900;font-size:clamp(14px,1.500vw,21px)}
-.names span{flex:0 1 220px;min-width:0;text-align:center}
+.studio{overflow-x:clip;background:var(--washi);padding-top:clamp(128px,13vw,208px);padding-bottom:clamp(150px,18vw,270px)}
 .make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:50px clamp(40px,6vw,110px);align-items:center;max-width:1500px;margin-inline:auto}
 .make h2{font-size:clamp(40px,5.6vw,84px)}
 .make .big{margin:22px 0 28px}
 .photo{position:relative;rotate:2.500deg;transition:rotate .7s var(--spring),scale .7s var(--spring)}
 .photo:hover{rotate:-.5deg;scale:1.02}
-.photo img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 0 0 10px var(--card),0 12px 0 10px #ddd5c2}
+.photo img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 0 0 10px var(--card),0 12px 0 10px #dcd9d1}
 .photo::before,.photo::after{content:"";position:absolute;z-index:1;width:130px;height:36px;background:#f08a68d9;clip-path:polygon(0 0,3% 20%,0 40%,3% 60%,0 80%,3% 100%,97% 100%,100% 80%,97% 60%,100% 40%,97% 20%,100% 0)}
 .photo::before{left:-46px;top:2px;rotate:-38deg}.photo::after{right:-46px;top:0;rotate:36deg;background:#a9c2acd9}
 figcaption{margin-top:34px;font-size:15px;color:var(--soft)}
-#ticket{display:flex;align-items:center;gap:14px;width:100%;max-width:460px;margin-top:26px;padding:15px 18px 16px 24px;text-align:left;background:var(--card);border-radius:18px;border:3px dashed #cfc5ae;transition:rotate .5s var(--spring),border-color .15s,background .2s}
+#ticket{display:flex;align-items:center;gap:14px;width:100%;max-width:460px;margin-top:26px;padding:15px 18px 16px 24px;text-align:left;background:var(--card);border-radius:18px;border:3px dashed #c9c6bc;transition:rotate .5s var(--spring),border-color .15s,background .2s}
 #ticket:hover{rotate:-1.500deg;border-color:var(--sumi)}
 #ticket.copied{background:var(--amber);border-color:var(--sumi)}
 #ticket code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px ui-monospace,Menlo,Consolas,monospace}
 #ticket b{font-weight:900}
 
 /* Night */
-.night{background:var(--night);color:#fbf4e2;padding-top:clamp(30px,3vw,60px);padding-bottom:0}
+.night{background:var(--night);color:#fbf4e2;padding-top:clamp(30px,3vw,60px);padding-bottom:0;--line:#e5e3dd}
 .night :focus-visible,.night:focus-visible{outline-color:var(--amber)}
 .stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .light{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px clamp(40px,6vw,110px);align-items:end;position:relative}
@@ -206,23 +248,67 @@ figcaption{margin-top:34px;font-size:15px;color:var(--soft)}
 .phone{max-width:520px;width:100%;justify-self:end;color:var(--sumi)}
 .chat{background:var(--card);border-radius:28px;padding:22px;rotate:-1.500deg;box-shadow:0 10px 0 #0e0f15}
 .chat h3{font-weight:900;font-size:18px;margin-bottom:14px}
-.chat p{width:fit-content;max-width:86%;padding:10px 16px 11px;border-radius:20px 20px 20px 6px;background:#eae4d5;margin-top:8px}
+.chat p{width:fit-content;max-width:86%;padding:10px 16px 11px;border-radius:20px 20px 20px 6px;background:#ebe9e3;margin-top:8px}
 .chat p.me{margin-left:auto;border-radius:20px 20px 6px 20px;background:var(--sage)}
 .chat p span{transition:color .2s;background:0 58%/22px 10px repeat-x}
 .chat.cat p span{color:transparent;user-select:none;-webkit-user-select:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 10'%3E%3Cpath d='M0 5q5.500-7 11 0t11 0' fill='none' stroke='%2317171b' stroke-width='2.400'/%3E%3C/svg%3E");-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .swap{display:flex;gap:12px;margin-bottom:26px}
 .swap .key{flex:1;min-height:54px;font-size:17px;padding:0 14px}
-.home{position:relative;margin-top:clamp(120px,14vw,220px);padding-bottom:250px}
+.dated{position:relative;margin-top:24px;color:#d4d2ca;max-width:46em}
+.looks{position:relative;margin-top:clamp(64px,8vw,120px)}
+h3{font-weight:900;letter-spacing:-.02em;line-height:1.2;margin:0}
+.looks h3{font-size:clamp(25px,2.6vw,36px)}
+.looks dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(32px,4vw,64px);margin:24px 0 0}
+.looks dl div{padding:20px 0 24px;border-top:1px solid #4a4d59}
+.looks dt{font-weight:900;font-size:19px;line-height:1.3}
+.looks dd{margin:4px 0 0;font-size:16px;line-height:1.5;color:#d4d2ca}
+.looks>p{padding-top:20px;border-top:1px solid #4a4d59;color:#d4d2ca}
+.home{position:relative;margin-top:clamp(120px,14vw,216px);scroll-margin-top:40px}
 .home h2{font-size:clamp(54px,10vw,160px)}
-.home .keys{margin:34px 0 30px}
-.alt a{color:inherit;font-weight:700}
-.home .alt{margin:-14px 0 28px;font-size:16px;color:#d6d0c1}
-.home ol{padding-left:1.3em;max-width:34em;color:#d6d0c1}
-.home li+li{margin-top:6px}
-.moon{position:absolute;right:0;top:-40px;width:clamp(190px,30vw,460px);aspect-ratio:1;border-radius:50%;background:var(--amber)}
+.home>.big{margin-top:24px}
+.shelf{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:clamp(40px,8vw,120px)}
+.os{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(24px,3vw,40px);border-radius:28px;background:var(--washi);color:var(--sumi);box-shadow:0 8px 0 #0e0f15}
+.os.mine{order:-1}
+.os.wide{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,80px);align-items:start}
+.os.wide ol{margin:0 0 20px}
+.tag{padding:6px 12px;border-radius:99px;background:var(--chip);font-size:14px;font-weight:700;line-height:1.3}
+.os h3{display:flex;align-items:center;gap:12px;font-size:clamp(28px,2.8vw,40px)}
+.os h3 svg{width:.85em;height:.85em}
+.os .key{margin-top:24px}
+.os:not(.mine) .key{--f:var(--card);--e:#cfccc3}
+html:not(.js) .os .key,.any .os .key{--f:var(--amber);--e:var(--amber-d)}
+.os p,.os ol{max-width:36em;font-size:17px}
+.os .spec{margin-top:12px;font-weight:700;font-size:15px;color:var(--soft)}
+.os .spec+p{margin-top:16px}
+.os ol{list-style:none;counter-reset:n;margin:24px 0;padding:0;width:100%}
+.os li{counter-increment:n;position:relative;padding:16px 0 16px 48px;border-top:1px solid var(--line)}
+.os li:last-child{border-bottom:1px solid var(--line)}
+.os li::before{content:counter(n);position:absolute;left:0;top:14px;width:32px;height:32px;border-radius:50%;background:var(--sumi);color:#fff8e8;font-weight:900;font-size:16px;line-height:31px;text-align:center}
+.os a:not(.key),.faq a{font-weight:700;text-underline-offset:3px}
+.sum{width:100%;margin-top:16px;font-size:16px}
+.sum p{margin-top:12px;font-size:15px;line-height:1.5}
+.sum code{overflow-wrap:anywhere;font:500 14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--chip);border-radius:6px;padding:2px 6px}
+.sum code[data-sha]{display:block;margin-top:4px;padding:8px 12px}
+summary{cursor:pointer;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.6em;border:solid currentColor;border-width:0 .14em .14em 0;rotate:45deg;translate:0 -.2em;transition:rotate .3s var(--spring),translate .2s}
+[open]>summary::after{rotate:225deg;translate:0 .05em}
+.sum summary{padding:10px 0;width:fit-content}
+.faq{position:relative;margin-top:clamp(120px,14vw,216px);padding-bottom:clamp(64px,8vw,120px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 clamp(40px,6vw,112px);scroll-margin-top:40px}
+.faq h2{grid-row:1/span 9;font-size:clamp(40px,5.6vw,84px)}
+.faq details{grid-column:2;border-top:1px solid #4a4d59}
+.faq details:last-child{border-bottom:1px solid #4a4d59}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 8px 20px 0;font-weight:900;font-size:clamp(19px,1.700vw,24px);line-height:1.3}
+.faq summary::after{flex:none;margin-right:4px}
+.faq details>div{padding:0 48px 24px 0;max-width:42em;color:#e4e2da}
+.faq details p+p{margin-top:12px}
+.moon{position:absolute;right:0;top:-40px;width:clamp(200px,27vw,400px);aspect-ratio:1;border-radius:50%;background:var(--amber)}
 .moon img{position:absolute;width:84%;left:8%;bottom:-3%}
-.hills{position:absolute;left:0;bottom:0;width:100%;height:260px}
-footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;font-size:14px;color:#c9cbd0;z-index:1}
+.end{position:relative;margin:0 calc(var(--gut)*-1);padding:0 var(--gut)}
+.hills{position:absolute;left:0;bottom:0;width:100%;height:100%}
+footer{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center;padding:clamp(72px,8vw,112px) 0 152px;font-size:16px;color:#e4e2da}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+footer a{padding:4px 0;font-weight:700;text-underline-offset:4px}
 
 /* Toy box, always at hand */
 #bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:65;display:flex;gap:2px;padding:8px;border-radius:30px;background:var(--card);box-shadow:0 0 0 3px var(--sumi),0 7px 0 3px var(--sumi);animation:up .8s .7s var(--spring) backwards}
@@ -235,73 +321,110 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
 #bar>button[aria-pressed=true],#bar>button[aria-expanded=true]{background:var(--amber)}
 #bar>[data-act=sound][aria-pressed=true]{background:none}
 #bar [aria-pressed=false] .waves{display:none}
-#panel{position:fixed;left:50%;bottom:118px;translate:-50% 0;z-index:66;width:min(520px,100vw - 24px);max-height:calc(100svh - 140px);overflow:auto;padding:34px 20px 20px;border-radius:30px;background:var(--card);box-shadow:0 0 0 3px var(--sumi),0 7px 0 3px var(--sumi);transform-origin:20% 110%;animation:pop .5s var(--spring)}
-#panel .close{position:absolute;right:14px;top:12px;width:30px;height:30px;border-radius:50%;background:#eee8da;font-weight:900;font-size:17px;line-height:30px;text-align:center;transition:background .15s,scale .3s var(--spring)}
+#panel{position:fixed;left:50%;bottom:118px;translate:-50% 0;width:min(520px,100vw - 24px);max-height:calc(100svh - 140px);overflow:auto;padding:16px 20px 20px;border-radius:30px;background:var(--card);box-shadow:0 0 0 3px var(--sumi),0 7px 0 3px var(--sumi);transform-origin:20% 110%;animation:pop .5s var(--spring)}
+#panel h2{font-size:22px;line-height:32px;letter-spacing:-.02em;margin:0 0 12px 4px}
+#panel .close{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--chip);font-weight:900;font-size:18px;line-height:30px;text-align:center;transition:background .15s,scale .3s var(--spring)}
 #panel .close:hover{background:var(--sumi);color:#fff8e8;scale:1.08}
 @keyframes pop{from{scale:.6}}
-.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px;overflow-x:clip}
 .faces button{font-weight:700;font-size:14px;border-radius:18px;padding:6px 2px 7px;transition:background .15s}
-.faces img{display:block;width:82%;margin:0 auto 2px;transition:translate .5s var(--spring)}
-.faces button:hover img{translate:0 -5px}
-.faces button[aria-pressed=true]{background:var(--amber)}
+/* Only the head: the picture is cut where the body starts. */
+.faces img{display:block;width:150%;max-width:none;margin:0 0 -74% 4%;clip-path:inset(0 36% 50% 0);transition:translate .5s var(--spring)}
+.faces button:hover img{translate:0 -3px}
+.faces button[aria-checked=true]{background:var(--amber)}
 .row{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:8px;padding:6px 0;font-weight:700;font-size:15px}
 .dots,.chips{display:flex;flex-wrap:wrap;gap:5px}
 .dot{width:38px;height:38px;border-radius:50%;background:var(--c);background-clip:content-box;padding:5px;box-shadow:inset 0 0 0 3px transparent;transition:box-shadow .15s,scale .4s var(--spring)}
 .dot:hover{scale:1.18}
-.dot[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--sumi)}
+.dot[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--sumi)}
 .dot.eye{background:radial-gradient(circle,#111115 0 32%,var(--c) 34% 100%) content-box}
-.chips button{background:#eee8da;border-radius:11px;padding:5px 9.5px 6px;font-size:13.5px;font-weight:700;line-height:1.2;transition:background .12s,scale .4s var(--spring)}
+.chips button{background:var(--chip);border-radius:11px;padding:5px 9.5px 6px;font-size:13.5px;font-weight:700;line-height:1.2;transition:background .12s,scale .4s var(--spring)}
 .chips button:hover{scale:1.08}
-.chips button[aria-pressed=true]{background:var(--sumi);color:#fff8e8}
+.chips button[aria-checked=true]{background:var(--sumi);color:#fff8e8}
 .fluff{display:flex;align-items:center;gap:12px}
 .fluff output{width:62px;text-align:right;font-variant-numeric:tabular-nums}
 #fluff{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:30px;margin:0;background:none;cursor:pointer}
 #fluff:focus-visible{outline-offset:0}
-#fluff::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sumi) var(--v,0%),#e2dbca 0)}
-#fluff::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sumi) var(--v,0%),#e2dbca 0)}
+#fluff::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sumi) var(--v,0%),#dedbd3 0)}
+#fluff::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sumi) var(--v,0%),#dedbd3 0)}
 #fluff::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--card);border:3px solid var(--sumi)}
 #fluff::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--sumi)}
 #panel .key{min-height:50px;font-size:17px;margin-top:10px;width:100%}
+.page{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.page button{flex:1;min-height:36px;padding:4px 12px;border-radius:12px;background:var(--chip);font-weight:700;font-size:14px;white-space:nowrap}
+.page button::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sumi)}
+.page [aria-pressed=true]::before{background:var(--sumi)}
 
+@media (max-width:1180px){#chime{display:none}}
+@media (max-width:1000px){.side{display:none}#notes-win{grid-template-columns:1fr}#notes-win .bar{background:#fff}.looks dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){
-  .make,.light,.read{grid-template-columns:minmax(0,1fr)}
+  .make,.light,.read,.faq,.shelf,.os.wide{grid-template-columns:minmax(0,1fr)}
+  .os.wide{row-gap:24px}
+  .faq h2{grid-row:auto;margin-bottom:32px}.faq details{grid-column:auto}
   .phone{justify-self:start}
   .meter{justify-self:start;text-align:left}
   .pegs{grid-template-columns:repeat(3,1fr);row-gap:56px}
   .peg{margin-top:var(--y2)}
   .rope>.two{display:block;top:calc(50% + 28px)}
+  .hero .big,.verbs .big,.work .big,.line .big,.make .big,.light .big,.read .big{max-width:34em}
 }
 @media (max-width:700px){
   body{font-size:17px}
-  .hero{height:max(100svh,640px)}
+  header{padding-block:16px}header .opt{display:none}
+  header nav a{padding:0 16px}
+  .hero{height:max(100svh,680px)}
   .hero .txt{top:92px;right:var(--gut)}
-  .hero .big{margin:14px 0 18px}
-  .hero .key{padding:0 18px;font-size:17px;min-height:54px;border-radius:19px;gap:8px}
+  .hero .big{margin:12px 0 16px}
+  .hero .key{padding:0 20px;font-size:17px;min-height:52px;border-radius:19px;gap:8px}
   .hero .key svg{width:20px;height:20px}
+  .hero .meta{font-size:14px;margin-top:8px}
   .sun{top:auto;bottom:128px;right:-14vw;width:88vw}
   #word{width:94vw;bottom:132px}
-  #chime{display:none}
-  .keys{gap:10px}
-  .tabs{padding-left:10px;gap:0 5px;flex-wrap:nowrap}.tab{padding:12px 10px 27px;font-size:clamp(12.500px,3.600vw,15px);white-space:nowrap}
-  .work{padding-inline:12px}.work .top{padding-inline:8px}
+  .keys{gap:8px}
+  .tabs{padding-left:0;gap:0 4px;justify-content:center;flex-wrap:nowrap}.tab{flex:1 1 auto;min-width:0;padding:10px 6px 26px;font-size:clamp(12.500px,3.700vw,15px);line-height:1.2}
+  .tabs:has([data-act=skip]:not([hidden])) [data-act=duo]{display:none}
+  .work{padding-inline:12px}.work .top,.work .note{padding-inline:8px}
   #stage{height:600px;border-width:7px;border-radius:24px}
-  .menubar .opt,.side{display:none}
-  #notes-win{left:10px;width:calc(100% - 20px);top:104px;height:232px;grid-template-columns:1fr}
-  #notes-win .bar{background:#fff}
+  .menubar .opt{display:none}
+  #notes-win{left:10px;width:calc(100% - 20px);top:104px;height:232px}
   #film-win{left:22px;width:calc(100% - 32px);top:316px}
   #call{grid-template:1.4fr 1fr/1fr}
   #call .others{grid-template:1fr/1fr 1fr}
-  .moon{position:relative;top:0;margin:0 0 34px auto}
-  .home{padding-bottom:260px}
+  .gang{margin-inline:calc(var(--gut)*-1);padding-inline:4px;--w:168%}
+  .gang span{height:24vw}
+  .gang b{padding:6px 9px 8px}
+  .looks dl{grid-template-columns:minmax(0,1fr)}
+  .moon{position:relative;top:0;margin:0 0 32px auto}
+  .shelf{margin-inline:-8px}.faq details>div{padding-right:0}
   .photo::before{left:-24px;width:90px;height:28px}.photo::after{right:-24px;width:90px;height:28px}
-  footer{bottom:116px;font-size:13px}
-  #bar{width:calc(100% - 16px);justify-content:space-between;padding:5px 4px;gap:0;border-radius:22px;bottom:max(12px,env(safe-area-inset-bottom))}
-  #bar>button{width:auto;flex:1;min-height:48px;place-items:center;padding:3px 0 4px;font-size:9.5px;line-height:1.1;border-radius:16px}
+  footer{flex-direction:column;align-items:flex-start;padding-bottom:136px}
+  #bar{width:calc(100% - 6px);padding:4px 0;gap:0;border-radius:22px;bottom:max(12px,env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
+  #bar>button{width:auto;flex:1 0 44px;min-height:50px;place-items:center;padding:3px 0 4px;font-size:11px;line-height:1.15;border-radius:16px}
   #bar svg,#bar img{width:28px;height:28px}
-  #panel{bottom:86px;padding:32px 14px 14px;border-radius:24px}
-  .row{grid-template-columns:54px 1fr;font-size:14px}
-  .dots{gap:4px}.dot{width:34px;height:34px;padding:4px}
+  #panel{bottom:88px;max-height:calc(100svh - 104px);padding:14px 14px 16px;border-radius:24px}
+  .row{grid-template-columns:56px 1fr;font-size:14px}
 }
+@media (pointer:coarse){
+  #panel .close{width:44px;height:44px;line-height:42px;top:10px;right:10px}
+  #panel h2{line-height:36px}
+  #bar>button:hover :is(svg,img),#bar>button:active :is(svg,img){translate:none;rotate:none;scale:none}
+  .dots{gap:0}.dot{width:44px;height:44px;padding:6px}
+  .chips button,.page button{min-height:44px;min-width:44px}
+  .fluff{min-height:44px}#fluff{height:44px}
+  .side button,.bar{min-height:44px}#notes-win{grid-template-rows:44px 1fr}#film-key{height:44px}footer a{min-width:44px}
+  .sum summary,footer a{padding:10px 0}footer nav{gap:0 24px}
+  #note .todo li{padding-block:11px;margin:0}#note .todo li::before{top:14px}
+}
+/* A low window, or a page zoomed to 200 %: the toy box gives the room back. */
+@media (max-height:520px){
+  html{scroll-padding-bottom:80px}
+  #bar{width:auto;max-width:calc(100% - 6px);padding:4px;border-radius:18px;bottom:8px}
+  #bar>button{width:44px;flex:0 0 44px;min-height:44px;font-size:0;padding:0;place-items:center}
+  #bar svg,#bar img{width:28px;height:28px}
+  #panel{bottom:72px;max-height:calc(100svh - 84px)}
+  .hero{height:600px}
+}
+@media (max-width:700px) and (max-height:520px){#word{left:auto;right:16px;translate:0 0;width:58vw;bottom:96px}}
 @media (min-width:701px) and (max-height:760px){
   #word{left:auto;right:calc(var(--gut)*.6);translate:0 0;width:min(56vw,100vh);bottom:112px}
   .hero .txt{max-width:36vw;top:96px}.hero h1{font-size:min(4vw,52px)}.hero .big{font-size:18px}
@@ -312,6 +435,9 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
 </style>
 </head>
 <body>
+<a class="skip" href="#home">Skip to the downloads</a>
+<a class="skip js-only" href="#bar">Skip to the toys</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-mac" viewBox="0 0 24 24"><path fill="currentColor" d="M16.700 12.600c0-2.300 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.2-2.800.8-3.500.8s-1.900-.8-3-.8C7.200 7.300 5.700 8.200 4.900 9.600c-1.700 2.900-.4 7.200 1.200 9.500.8 1.200 1.800 2.400 3 2.400 1.200-.1 1.700-.8 3.100-.8s1.900.8 3.100.7c1.300 0 2.100-1.100 2.900-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.800-1-2.800-3.800zM14.400 5.800c.6-.8 1.100-1.900 1-3-.9 0-2.100.6-2.700 1.400-.6.7-1.100 1.800-1 2.900 1 .1 2.100-.5 2.700-1.300z"/></symbol><symbol id="i-linux" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 4.500h14A2.500 2.500 0 0 1 21.500 7v10a2.500 2.500 0 0 1-2.500 2.500H5A2.500 2.500 0 0 1 2.500 17V7A2.500 2.500 0 0 1 5 4.500zM7 9l3 3-3 3M13 15h4"/></symbol><symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.200 10.800 4v7.500H3zM12 3.800 21 2.500v9h-9zM3 12.600h7.800V20L3 18.900zM12 12.600h9v9L12 20.300z"/></symbol></svg>
 <div id="prints" aria-hidden="true"></div>
 <div id="cats" aria-hidden="true"></div>
 <svg id="thread" aria-hidden="true"><path id="thread-path"/></svg>
@@ -325,7 +451,7 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
 
 <header>
   <a href="#top" aria-label="Mofu, back to top"><svg id="face" viewBox="150 140 720 740" aria-hidden="true"><g transform="rotate(-8 512 512)"><path fill="#17171b" stroke="#fff" stroke-width="30" d="M196 581C215 510 208 466 222 365C235 268 260 155 297 151C342 146 417 300 456 364C465 379 476 372 508 372C538 372 548 379 557 365C610 273 689 134 730 153C773 173 797 361 800 483C802 534 838 574 838 647C838 789 704 866 505 866C309 866 145 781 196 581Z"/><circle cx="356" cy="621" r="89" fill="#ffcf56"/><circle cx="643" cy="621" r="91" fill="#ffcf56"/><g id="pupils" fill="#17171b"><circle cx="356" cy="621" r="60"/><circle cx="643" cy="621" r="62"/></g></g></svg></a>
-  <nav><a href="https://github.com/Lysprd/mofu">GitHub</a><a href="https://buymeacoffee.com/lysprd" target="_blank" rel="noopener">Support ☕</a><a href="#home">Get Mofu</a></nav>
+  <nav aria-label="Main"><a class="opt" href="https://github.com/Lysprd/mofu">GitHub</a><a class="opt" href="https://buymeacoffee.com/lysprd">Support</a><a href="#questions">Questions</a><a href="#home">Get Mofu</a></nav>
 </header>
 
 <main id="top">
@@ -338,33 +464,38 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
     <path fill="#a9c2ac" d="M-600 740c300-90 560-70 800-20s520 30 760-26 560-20 1180 40v200H-600z"/>
   </svg>
   <svg id="word" viewBox="123 58 928 298" role="img" aria-label="mofu"><g style="--i:0" data-perch><path d="M124 307C120 267 129 223 126 185C123 142 182 134 184 182C208 139 273 120 295 181C322 127 403 123 412 195C417 234 407 271 422 298C442 335 373 360 362 311C353 273 369 195 342 195C317 195 302 260 303 301C304 347 244 352 245 307C247 252 258 196 233 196C208 196 185 256 186 303C187 352 128 354 124 307Z"/></g><g style="--i:1" data-perch><path fill-rule="evenodd" d="M551 144C610 143 642 185 639 239C636 299 592 342 535 340C477 338 445 296 448 243C451 189 491 145 551 144ZM549 190C501 191 489 296 538 294C587 292 599 189 549 190Z"/></g><g style="--i:2" data-perch><path d="M701 209C685 210 656 219 654 192C652 171 672 167 703 165C708 97 743 55 800 59C858 63 864 127 825 129C803 130 807 104 788 106C769 108 763 139 762 161C792 159 829 151 828 180C827 205 794 202 760 206C757 257 767 305 762 334C756 372 698 370 700 327C702 288 703 251 701 209Z"/></g><g style="--i:3" data-perch><path d="M849 180C852 136 915 137 910 183C907 218 889 290 924 289C958 288 981 224 985 176C988 137 1047 138 1044 178C1041 224 1027 280 1056 288C1088 298 1079 339 1041 338C1009 337 992 319 987 293C956 357 857 359 847 281C843 249 847 211 849 180Z"/></g></svg>
-  <svg class="fore" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#6f9079" d="M0 74C180 24 380 34 610 70s480 34 830-30v160H0z"/><path fill="#f8f5ec" d="M0 160c240-46 470-40 720-10s480 26 720-18v70H0z"/></svg>
+  <svg class="fore" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#6f9079" d="M0 74C180 24 380 34 610 70s480 34 830-30v160H0z"/><path fill="#f8f7f4" d="M0 160c240-46 470-40 720-10s480 26 720-18v70H0z"/></svg>
   <div class="txt">
-    <h1>There’s a cat loose on your screen.</h1>
-    <p class="big">Mofu lives on your desktop. It runs after your cursor, purrs when you stroke it and naps when you stop.</p>
+    <h1 id="hello">There’s a cat loose on your screen.</h1>
+    <p class="big">Mofu lives on your computer. It runs after your cursor, purrs when you stroke it and naps when you stop.</p>
     <div class="keys">
-      <a class="key" href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-macOS.dmg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.700 12.600c0-2.300 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.2-2.800.8-3.500.8s-1.900-.8-3-.8C7.200 7.300 5.700 8.200 4.900 9.600c-1.700 2.900-.4 7.200 1.200 9.500.8 1.200 1.800 2.400 3 2.400 1.200-.1 1.700-.8 3.100-.8s1.900.8 3.100.7c1.300 0 2.100-1.100 2.900-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.800-1-2.800-3.800zM14.400 5.800c.6-.8 1.100-1.900 1-3-.9 0-2.100.6-2.700 1.400-.6.7-1.100 1.800-1 2.900 1 .1 2.100-.5 2.700-1.300z"/></svg>Get it for Mac</a>
-      <a class="key white" href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-Windows-x64-Setup.exe"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.200 10.800 4v7.500H3zM12 3.800 21 2.500v9h-9zM3 12.600h7.800V20L3 18.900zM12 12.600h9v9L12 20.300z"/></svg>Get it for Windows</a>
+      <a class="key" id="get" href="#home"><svg aria-hidden="true" hidden><use/></svg><span>Get Mofu</span></a>
+      <a class="key white js-only" id="get-also" href="#home"><svg aria-hidden="true" hidden><use/></svg><span>All downloads</span></a>
     </div>
+    <p class="meta" id="get-meta">Free, for Windows 10 and 11, and macOS 13 or later. Linux is in early preview.</p>
   </div>
-  <svg id="chime" viewBox="0 0 92 250" role="button" tabindex="0" aria-label="Ring the wind chime" title="Ring the chime"><path d="M46 0v44M46 104v38" stroke="#17171b" stroke-width="2.500" fill="none"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#fffdf8" stroke="#fffdf8" stroke-width="9" stroke-linejoin="round"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#bcd8d2"/><path d="M23 78c0-14 6-24 16-28" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 84c5-8 16-8 21 0l6-5v11l-6-5c-5 8-16 8-21-1z" fill="#f08a68"/><circle cx="46" cy="108" r="6" fill="#d99a1c"/><rect x="24" y="138" width="44" height="100" rx="5" fill="#fffdf8"/><rect x="28" y="142" width="36" height="92" rx="3" fill="#f08a68"/><text x="46" y="184" text-anchor="middle" font-size="19" font-weight="900" fill="#17171b" font-family="Zen Maru Gothic">1.4</text><g fill="#17171b"><ellipse cx="46" cy="213" rx="7" ry="5.500"/><circle cx="37" cy="205" r="2.800"/><circle cx="43" cy="201" r="2.800"/><circle cx="50" cy="201" r="2.800"/><circle cx="56" cy="205" r="2.800"/></g></svg>
+  <svg id="chime" viewBox="0 0 92 250" role="button" tabindex="0" aria-label="Ring the wind chime" title="Ring the chime"><path d="M46 0v44M46 104v38" stroke="#17171b" stroke-width="2.500" fill="none"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#fffdf8" stroke="#fffdf8" stroke-width="9" stroke-linejoin="round"/><path d="M12 96C4 66 18 42 46 42s42 24 34 54q-34 13-68 0z" fill="#bcd8d2"/><path d="M23 78c0-14 6-24 16-28" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 84c5-8 16-8 21 0l6-5v11l-6-5c-5 8-16 8-21-1z" fill="#f08a68"/><circle cx="46" cy="108" r="6" fill="#d99a1c"/><rect x="24" y="138" width="44" height="100" rx="5" fill="#fffdf8"/><rect x="28" y="142" width="36" height="92" rx="3" fill="#f08a68"/><g fill="#17171b" transform="translate(-23 -121) scale(1.5)"><ellipse cx="46" cy="213" rx="7" ry="5.500"/><circle cx="37" cy="205" r="2.800"/><circle cx="43" cy="201" r="2.800"/><circle cx="50" cy="201" r="2.800"/><circle cx="56" cy="205" r="2.800"/></g></svg>
 </section>
 
 <section class="verbs" data-tone="day">
   <h2>It <button class="verb" data-verb="trot" style="--c:var(--amber);--e:var(--amber-d);--r:-2deg">trots</button> after your cursor, <button class="verb" data-verb="swat" style="--c:var(--coral);--e:var(--coral-d);--r:1.500deg">swats</button> when you click, gets <button class="verb" data-verb="dizzy" style="--c:var(--sage);--e:var(--sage-d);--r:-3deg">dizzy</button> if you shake it and <button class="verb" data-verb="purr" style="--c:#f3b6c3;--e:#c97a8d;--r:2deg">purrs</button> when you stroke it. Then you stop, and it <button class="verb" data-verb="nap" style="--c:#b9c4e0;--e:#8390b8;--r:-1.500deg">naps</button>.</h2>
-  <p class="big">Press a word, or just do it. This is the app’s own Rust engine, running in your browser.</p>
+  <p class="big js-only">Press a word, or just do it. This is the real Mofu engine, running in your browser.</p>
+  <p class="big no-js">JavaScript is off, so Mofu can’t run around here. Everything else on this page still works, downloads included.</p>
 </section>
 
 <section class="work" data-tone="day">
   <svg class="wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path fill="#a9c2ac" d="M0 60C200-10 420-6 660 44s520 60 780-14v82H0z"/></svg>
   <div class="top">
     <h2>It knows when to scoot over</h2>
-    <p class="big">Join a call and Mofu heads for the corner by itself. Give it a window and it sits on top. Start Focus and it keeps time quietly: 25 minutes on, 5 off.</p>
+    <div><p class="big">Join a call and Mofu heads for the corner by itself. Hang up and it comes back. Give it a window and it sits on top.</p>
+    <p class="big" style="margin-top:12px">Focus is 25 minutes of quiet, then a 5 minute break to play. And with Duo, a second cat moves in.</p></div>
   </div>
   <div class="tabs">
-    <button class="tab" style="--c:var(--coral)" data-act="call">Join a call</button>
-    <button class="tab" style="--c:var(--amber)" data-act="perch">Sit on a window</button>
-    <button class="tab" style="--c:var(--washi)" data-act="focus">Focus, 25 + 5</button>
+    <button class="tab" style="--c:var(--coral)" data-act="call"><span>Join a call</span></button>
+    <button class="tab" style="--c:var(--amber)" data-act="perch"><span>Sit on a window</span></button>
+    <button class="tab" style="--c:var(--washi)" data-act="focus"><span>Focus 25&nbsp;+&nbsp;5</span></button>
+    <button class="tab" style="--c:#b9c4e0" data-act="duo"><span>Bring a friend</span></button>
+    <button class="tab" style="--c:var(--washi)" data-act="skip" hidden><span>Skip to the break</span></button>
   </div>
   <div id="stage" role="group" aria-label="Interactive desktop with Mofu">
     <svg class="wall" viewBox="0 0 1280 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -387,10 +518,11 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
       <div id="note" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Note"></div>
     </div>
     <div class="win front" id="film-win" data-app="Movies" data-perch>
-      <div class="bar" title="Drag window"><i></i><i></i><i></i><span>Mofu at work.mov</span></div>
-      <img src="mofu-desktop-demo.gif" width="1200" height="750" loading="lazy" draggable="false" alt="Mofu on a Mac desktop: it chases the cursor, purrs, eats a fish treat, then sits in the corner with a Focus timer">
+      <div class="bar" title="Drag window"><i></i><i></i><i></i><span>Mofu at work.mov</span><button id="film-key" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.500v13l11-6.500z"/><path class="stop" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button></div>
+      <video id="film" width="1200" height="750" muted loop playsinline preload="none" poster="mofu-desktop.webp" aria-label="Mofu on a Mac desktop: it chases the cursor, purrs, eats a fish treat, then sits in the corner with a Focus timer"><source src="mofu-desktop.mp4" type="video/mp4"></video>
     </div>
     <div id="call" hidden>
+      <h3>Weekly catch-up</h3>
       <div style="--b:#5d6e64"><svg viewBox="0 0 120 100" aria-hidden="true"><path fill="#cfd8d1" d="M12 100c2-30 20-40 48-40s46 10 48 40z"/><circle cx="60" cy="34" r="25" fill="#e8d6c0"/><path fill="#37332f" d="M33 38C30 12 46 4 61 5s30 8 26 33c-6-12-14-17-22-18-10 6-24 5-32 18z"/></svg><span>Hana</span></div>
       <div class="others">
         <div style="--b:#8a7468"><svg viewBox="0 0 120 100" aria-hidden="true"><path fill="#33363d" d="M12 100c2-30 20-40 48-40s46 10 48 40z"/><circle cx="60" cy="34" r="25" fill="#d8b592"/><path fill="#5b4334" d="M35 30C34 8 88 4 86 32 76 22 50 20 35 30z"/></svg><span>Theo</span></div>
@@ -399,19 +531,21 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
       <button class="leave" data-act="call">Leave call</button>
     </div>
   </div>
+  <div class="still-film no-js"><video controls muted playsinline preload="none" width="1200" height="750" poster="mofu-desktop.webp" aria-label="Mofu on a Mac desktop"><source src="mofu-desktop.mp4" type="video/mp4"></video></div>
+  <p class="small note">Mofu notices calls in Zoom, Teams, Webex, Discord and Slack, plus FaceTime on a Mac. A call in a browser tab, like Google Meet, goes unnoticed. On a Mac, this needs macOS 14.2 or later.</p>
 </section>
 
 <section class="line" data-tone="day">
   <svg class="wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path fill="#f08a68" d="M0 30c260 70 480 50 740 10s460-50 700 26v46H0z"/></svg>
   <h2>Fresh off the washing line</h2>
-  <p class="big">Twelve accessories, modelled in 3D. Pull one down and Mofu puts it on.</p>
+  <p class="big">Accessories modelled in 3D. <span class="js-only">Pull one down and Mofu puts it on. Pull again and it comes off.</span></p>
   <div class="rope">
     <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q720 124 1440 6" fill="none" stroke="#17171b" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
     <svg class="two" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q720 124 1440 6" fill="none" stroke="#17171b" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
     <div class="pegs">
-      <button class="peg" data-wear="1" style="--y:24px;--y2:26px"><img src="cats/jiji.webp" alt="" loading="lazy"><b>Jiji collar</b></button>
+      <button class="peg" data-wear="1" style="--y:24px;--y2:26px"><img src="cats/bell.webp" alt="" loading="lazy"><b>Bell collar</b></button>
       <button class="peg" data-wear="2" style="--y:46px;--y2:62px"><img src="cats/scarf.webp" alt="" loading="lazy"><b>Knitted scarf</b></button>
-      <button class="peg" data-wear="3" style="--y:60px;--y2:26px"><img src="cats/leaf.webp" alt="" loading="lazy"><b>Totoro leaf</b></button>
+      <button class="peg" data-wear="3" style="--y:60px;--y2:26px"><img src="cats/leaf.webp" alt="" loading="lazy"><b>Leaf</b></button>
       <button class="peg" data-wear="4" style="--y:60px;--y2:26px"><img src="cats/beret.webp" alt="" loading="lazy"><b>Felt beret</b></button>
       <button class="peg" data-wear="5" style="--y:46px;--y2:62px"><img src="cats/tangerine.webp" alt="" loading="lazy"><b>Tangerine</b></button>
       <button class="peg" data-wear="6" style="--y:24px;--y2:26px"><img src="cats/glasses.webp" alt="" loading="lazy"><b>Brass glasses</b></button>
@@ -430,25 +564,26 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
     </div>
   </div>
   <div class="gang">
-    <button data-preset="Nori" aria-label="Nori"><img src="cats/nori.webp" alt="" loading="lazy"></button>
-    <button data-preset="Mochi" aria-label="Mochi"><img src="cats/mochi.webp" alt="" loading="lazy"></button>
-    <button data-preset="Yuzu" aria-label="Yuzu"><img src="cats/yuzu.webp" alt="" loading="lazy"></button>
-    <button data-preset="Peach" aria-label="Peach"><img src="cats/peche.webp" alt="" loading="lazy"></button>
-    <button data-preset="Sesame" aria-label="Sesame"><img src="cats/sesame.webp" alt="" loading="lazy"></button>
+    <button data-preset="Nori"><span><img src="cats/nori.webp" alt="" loading="lazy"></span><b>Nori</b></button>
+    <button data-preset="Mochi"><span><img src="cats/mochi.webp" alt="" loading="lazy"></span><b>Mochi</b></button>
+    <button data-preset="Yuzu"><span><img src="cats/yuzu.webp" alt="" loading="lazy"></span><b>Yuzu</b></button>
+    <button data-preset="Peach"><span><img src="cats/peche.webp" alt="" loading="lazy"></span><b>Peach</b></button>
+    <button data-preset="Sesame"><span><img src="cats/sesame.webp" alt="" loading="lazy"></span><b>Sesame</b></button>
   </div>
 </section>
 
 <section class="studio" data-tone="day">
-  <div class="names" aria-hidden="true"><span>Nori</span><span>Mochi</span><span>Yuzu</span><span>Peach</span><span>Sesame</span></div>
   <div class="make">
     <div>
       <h2>Adopt one, or invent yours</h2>
-      <p class="big">Coat, seven patterns, eyes, ears, tail, temper, and fluff from smooth to full Angora. The Studio changes all of it, with a live preview. Five starter cats have their own portrait, ready to adopt in one click.</p>
+      <p class="big">Coat, pattern, eyes, ears, tail, and fluff from smooth to full Angora. The Studio changes all of it, and your cat changes as you go.</p>
+      <div class="js-only">
       <button class="key" data-act="surprise">Surprise me</button>
       <button id="ticket" data-act="code"><code></code><b>Copy</b></button>
-      <p style="margin-top:14px;max-width:40ch">That code is the cat you see right now. Send it to a friend, they paste it in. No server involved.</p>
+      <p class="small" style="margin-top:16px;max-width:42ch">That code is the cat you see right now. Copy it, then choose Import in the app’s Studio, under Cat, Profiles. Or send it to a friend.</p>
+      </div>
     </div>
-    <figure><div class="photo" data-perch><img src="Mofu-1.3-studio.png" width="1640" height="1200" alt="The illustrated Mofu Studio: five starter cats, saved profiles and six gesture buttons, next to a live preview" loading="lazy"></div><figcaption>The illustrated Studio in Mofu 1.5, on Windows. Same layout on a Mac, native on both.</figcaption></figure>
+    <figure><div class="photo" data-perch><img src="Mofu-1.3-studio.png" width="1640" height="1200" alt="The Mofu Studio: five starter cats, your own cats and gesture buttons, next to a live preview" loading="lazy"></div><figcaption>The Studio on Windows. It has the same layout on a Mac.</figcaption></figure>
   </div>
 </section>
 
@@ -456,16 +591,17 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
   <svg class="wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path fill="#20222c" d="M0 46C240-20 460 0 700 50s500 40 740-30v92H0z"/></svg>
   <svg class="stars" aria-hidden="true"><defs><pattern id="st" width="520" height="460" patternUnits="userSpaceOnUse"><g fill="#fbf4e2"><circle cx="60" cy="80" r="1.800"/><circle cx="210" cy="190" r="1.200"/><circle cx="390" cy="60" r="2.400"/><circle cx="470" cy="300" r="1.400"/><circle cx="130" cy="350" r="2.200"/><circle cx="310" cy="410" r="1.500"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)" opacity=".55"/></svg>
   <div class="light">
-    <div><h2>Light enough to nap all day</h2><p class="big" style="margin-top:22px">The app redraws it up to 120 times a second when it runs. Take your hand off the mouse and watch it settle to 30, then 10 once Mofu is asleep.</p></div>
-    <div class="meter"><output id="rate" aria-live="off">60</output><p>times a second, the Mofu on this page is being redrawn right now</p></div>
+    <div><h2>Light enough to nap all day</h2><p class="big" style="margin-top:22px">Mofu is only redrawn as often as it needs. While it runs, the app follows your screen, up to 120 times a second. Sitting still, 30 at most. Asleep, 10 at most. Take your hand off the mouse and watch it slow down.</p></div>
+    <div class="meter js-only"><output id="rate" aria-live="off">60</output><p>times a second, the Mofu on this page is being redrawn right now</p></div>
   </div>
-  <p class="fact">The whole cat is a <b>3.9 MB</b> zip on Windows. It takes about <b>40 MB</b> of memory, and Rust draws each frame in <b>0.60 ms</b> on an Apple M1, <b>0.52 ms</b> on our Windows PC.</p>
+  <p class="fact">It’s a small native app, drawn in Rust. It uses about <b>40 MB</b> of memory, and drawing one frame takes about <b>half a millisecond</b>.</p>
+  <p class="small dated">Measured on our own computers in December 2026, with Mofu 1.3. Windows PC: 42 MB and 0.52 ms. Apple M1: 39 MB and 0.60 ms. Yours will differ.</p>
 
   <div class="read">
     <div>
       <h2>It’s a cat.<br>It can’t read.</h2>
-      <p class="big">No account, no telemetry, zero background network. Mofu never sees your keystrokes, your screen, your messages or your window titles.</p>
-      <p style="margin-top:16px;max-width:44ch;color:#d6d0c1">What it does use: your cursor, the name and position of the app in front, and the battery level, so it can rest sooner when that’s low. It only contacts GitHub when you click “Check for updates”.</p>
+      <p class="big">No account and no tracking. Mofu never reads your keys, your screen, your messages or your window titles.</p>
+      <p style="margin-top:16px;max-width:44ch;color:#d4d2ca">It goes online in one case only: when you click “Check for updates”, it asks GitHub.</p>
     </div>
     <div class="phone">
       <div class="swap"><button class="key" data-eyes-on="cat">What Mofu sees</button><button class="key white" data-eyes-on="you">What you see</button></div>
@@ -479,44 +615,131 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
     </div>
   </div>
 
+  <div class="looks">
+    <h3>Everything it does look at</h3>
+    <dl>
+      <div><dt>Your pointer</dt><dd>Where it is, clicks, scrolling, and whether it’s over text, so Mofu can fade out of the way.</dd></div>
+      <div><dt>The app in front</dt><dd>Its name, checked against a list inside Mofu, and where its window sits. Never the title.</dd></div>
+      <div><dt>Sound</dt><dd>Which known music or call apps are playing or using the microphone, and the volume going up or down. Never the sound itself.</dd></div>
+      <div><dt>Typing</dt><dd>How long ago you last touched the keyboard or mouse. Never which key.</dd></div>
+      <div><dt>Power and time</dt><dd>The battery level, the charger, the hour, and when the computer sleeps or locks.</dd></div>
+      <div><dt>Your screens</dt><dd>How many, how big and how they’re arranged. Never what’s on them.</dd></div>
+    </dl>
+    <p class="small">All of it stays on your computer. Only your settings and your cats are saved, plus a crash report on Windows that never leaves your PC. App reactions can be turned off in the Studio, under System.</p>
+  </div>
+
   <div class="home" id="home">
     <div class="moon" data-perch><img src="cats/sleep.webp" alt="" loading="lazy"></div>
     <h2>Take<br>Mofu home</h2>
-    <div class="keys">
-      <a class="key" href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-macOS.dmg">Get it for Mac</a>
-      <a class="key white" href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-Windows-x64-Setup.exe">Get it for Windows</a>
+    <p class="big">It’s free. Pick your computer.</p>
+    <!-- The only place on this page with the version, the sizes and the checksums. scripts/release-links.js updates it. -->
+    <div class="shelf">
+      <article class="os" data-os="windows" aria-labelledby="os-win">
+        <h3 id="os-win"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows</h3>
+        <a class="key" data-file="setup" href="https://github.com/Lysprd/mofu/releases/download/v1.5.2/Mofu-1.5.2-Windows-x64-Setup.exe">Get it for Windows</a>
+        <p class="spec">Version <span data-version>1.5.2</span> &middot; <span data-size="setup">5.7 MB</span> &middot; <span data-needs>Windows 10 or 11, 64-bit</span></p>
+        <ol>
+          <li>Run the installer. It doesn’t ask for administrator rights.</li>
+          <li>Windows may show a blue screen that says it protected your PC. Click <b>More info</b>, then <b>Run anyway</b>. <a href="#smartscreen">Why?</a></li>
+          <li>The Studio opens. Pick your cat and close the window. Mofu stays, with an icon near the clock.</li>
+        </ol>
+        <p>No installer? Take the <a data-file="zip" href="https://github.com/Lysprd/mofu/releases/download/v1.5.2/Mofu-1.5.2-Windows-x64.zip">portable .zip</a>, <span data-size="zip">4.0 MB</span>. Unzip the folder and run Mofu.exe.</p>
+        <details class="sum"><summary>Check your file (SHA-256)</summary>
+          <p>Installer <code data-sha="setup">2e9a82d7b72e2b5ccdd10f8b631e32c7539aca6722e94f1cfb47cdb9415fbfd6</code></p>
+          <p>Portable .zip <code data-sha="zip">bf07c6513c60e0a7b4df1a49498a510da299576758047b86c65c4e6650a77c2b</code></p>
+          <p>In PowerShell, type <code>Get-FileHash</code>, a space, then drop the file in and press Enter.</p>
+        </details>
+      </article>
+      <article class="os" data-os="mac" aria-labelledby="os-mac">
+        <h3 id="os-mac"><svg aria-hidden="true"><use href="#i-mac"/></svg>Mac</h3>
+        <a class="key" data-file="dmg" href="https://github.com/Lysprd/mofu/releases/download/v1.5.2/Mofu-1.5.2-macOS.dmg">Get it for Mac</a>
+        <p class="spec">Version <span data-version>1.5.2</span> &middot; <span data-size="dmg">9.7 MB</span> &middot; <span data-needs>macOS 13 or later, Apple Silicon or Intel</span></p>
+        <ol>
+          <li>Open the .dmg and drag Mofu to Applications.</li>
+          <li>Open Mofu. The first time, macOS blocks it. Click <b>Done</b>. <a href="#gatekeeper">Why?</a></li>
+          <li>Go to <b>System Settings</b>, <b>Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>. You only do this once.</li>
+        </ol>
+        <p>Pick your cat in the Studio and close the window. Mofu stays, with an icon in the menu bar.</p>
+        <details class="sum"><summary>Check your file (SHA-256)</summary>
+          <p>Disk image <code data-sha="dmg">65ad773063c8ad24b98206aeba3dee700d99ab82934ef7a91accde3b130a7533</code></p>
+          <p>In Terminal, type <code>shasum -a 256</code>, a space, then drop the file in and press Return.</p>
+        </details>
+      </article>
+      <article class="os wide" data-os="linux" aria-labelledby="os-linux">
+        <div>
+          <h3 id="os-linux"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux <span class="tag">Early preview</span></h3>
+          <a class="key" data-file="linux" href="https://github.com/Lysprd/mofu/releases/download/v1.5.2-linux-preview/Mofu-1.5.2-Linux-x64.tar.gz">Try it on Linux</a>
+          <p class="spec">Version <span data-version>1.5.2</span> &middot; <span data-size="linux">4.6 MB</span> &middot; <span data-needs>64-bit Intel or AMD, glibc 2.34 or later</span></p>
+          <p>It’s new, and so far we’ve only run it on test machines, never on a real desktop. Expect a few rough edges, and <a href="https://github.com/Lysprd/mofu/issues/new/choose">tell us about them</a>.</p>
+        </div>
+        <div>
+          <ol>
+            <li>Unpack the archive and open a terminal in its folder.</li>
+            <li>Type <code>sh install.sh</code>. It doesn’t need root.</li>
+            <li>Open Mofu from your applications menu.</li>
+          </ol>
+          <details class="sum"><summary>Will it follow my cursor?</summary>
+            <p>On X11, yes. On KDE Plasma with Wayland, yes, once you click <b>Install bridge</b> in the Studio, under System.</p>
+            <p>On GNOME, Sway and Hyprland with Wayland, no. Apps can’t know where the cursor is there, so Mofu stays in a corner. The toys, Focus and the Studio still work.</p>
+          </details>
+          <details class="sum"><summary>Check your file (SHA-256)</summary>
+            <p>Archive <code data-sha="linux">1142f049ae5c8e9bc0f477ac16a1a987cdb2c3b402fcd2bbadfe41569f51c14f</code></p>
+            <p>In a terminal, type <code>sha256sum</code>, a space, then the name of the file.</p>
+          </details>
+        </div>
+      </article>
     </div>
-    <p class="alt">No installer? Take the <a href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-Windows-x64.zip">portable .zip for Windows</a>.</p>
-    <ol>
-      <li>Mac with macOS 13 or later, Apple Silicon or Intel: open the .dmg and drag Mofu to Applications. The first time, macOS blocks it: click Done, then System Settings, Privacy &amp; Security, Open Anyway.</li>
-      <li>Windows 10 or 11 (x64): run the installer. No administrator rights, and it uninstalls from Settings like any other app. With the .zip, unzip the folder and run Mofu.exe.</li>
-      <li>Same cat on both: the Studio, Focus, Treat, Yarn, Laser, Perch, Duo, all twelve accessories, seven patterns, fluff and MOFU codes.</li>
-      <li>New in 1.5.1: Mofu now opens on every Mac, and Windows gets a proper installer. If an earlier download failed, this is the one to take.</li>
-    </ol>
   </div>
-  <svg class="hills" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true"><path fill="#2d3a3b" d="M0 80C200 10 420 20 660 76s520 40 780-40v196H0z"/><path fill="#263031" d="M0 150c240-50 500-40 760-6s460 20 680-30v118H0z"/></svg>
-  <footer><span>Mofu 1.5.1 by Lysprd. Procedural foundations adapted from PawCursor (MIT).</span><span><a href="https://buymeacoffee.com/lysprd" target="_blank" rel="noopener">Buy me a coffee ☕</a> &middot; <a href="https://github.com/Lysprd/mofu">GitHub</a></span></footer>
+
+  <div class="faq" id="questions">
+    <h2>Fair questions</h2>
+    <details id="smartscreen"><summary>Why does Windows show a blue warning?</summary>
+      <div><p>It’s called SmartScreen. It stops apps it doesn’t know yet when they aren’t signed with a paid publisher certificate. Mofu doesn’t have one.</p>
+      <p>If your file comes from this page or from <a href="https://github.com/Lysprd/mofu/releases">our GitHub page</a>, click More info, then Run anyway. If it comes from anywhere else, delete it.</p></div></details>
+    <details id="gatekeeper"><summary>Why does my Mac block it?</summary>
+      <div><p>Apple checks apps whose makers pay for its developer programme. Mofu isn’t part of it yet, so macOS can’t vouch for it and asks you to decide.</p>
+      <p>Open it once, click Done, then click Open Anyway in System Settings, Privacy &amp; Security. Next time it opens normally.</p></div></details>
+    <details id="antivirus"><summary>My antivirus flags Mofu</summary>
+      <div><p>You’re right to ask. Mofu isn’t signed, and a few of the engines on VirusTotal react to this kind of installer. We built an empty one with the same tool, with no Mofu inside, and it set off alerts too.</p>
+      <p>With 1.5.2, Microsoft’s engine on VirusTotal flags the Windows installer and the Mac file too. Microsoft Defender finds nothing on our own PC, and we’ve asked Microsoft to look into it.</p>
+      <p>None of this can prove your file is clean. Compare its SHA-256 with the one above, and scan it yourself if you like.</p>
+      <p>Please don’t turn your antivirus off for a cat. If it blocks Mofu, leave it blocked and <a href="https://github.com/Lysprd/mofu/issues/new/choose">tell us what it says</a>. The <a href="https://github.com/Lysprd/mofu/issues?q=is%3Aissue">earlier reports</a> are public.</p></div></details>
+    <details><summary>Is it really free? Is it open source?</summary>
+      <div><p>Free, yes. No ads, and nothing to buy inside. If Mofu makes you smile, you can <a href="https://buymeacoffee.com/lysprd">buy me a coffee</a>.</p>
+      <p>Open source, no. The code is private. Mofu does build on some open source work, and <a href="https://github.com/Lysprd/mofu/blob/main/THIRD_PARTY_LICENSES.md">credits it here</a>.</p></div></details>
+    <details><summary>Will it get in my way?</summary>
+      <div><p>Clicks go straight through Mofu to what’s under it. It fades while you type and when you point at text. You can pause it from its icon, and it comes back when you say so.</p></div></details>
+    <details><summary>Can it live on my phone?</summary>
+      <div><p>No, only on computers. On a phone you can still play with it on this page.</p></div></details>
+    <details><summary>How do I say goodbye?</summary>
+      <div><p>On Windows, open Settings, Apps, and uninstall Mofu. On a Mac, quit Mofu and move it to the Trash. On Linux, run <code>sh install.sh --remove</code> from the archive. Your settings stay behind in case you change your mind. <a href="https://github.com/Lysprd/mofu/blob/main/GUIDE.md">The guide</a> says where they are.</p></div></details>
+  </div>
+  <div class="end"><svg class="hills" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true"><path fill="#2d3a3b" d="M0 80C200 10 420 20 660 76s520 40 780-40v196H0z"/><path fill="#263031" d="M0 150c240-50 500-40 760-6s460 20 680-30v118H0z"/></svg>
+  <footer><p><b>Mofu</b> by Lysprd. Free, not open source.</p>
+    <nav aria-label="More"><a href="https://github.com/Lysprd/mofu/blob/main/GUIDE.md">Guide</a><a href="https://github.com/Lysprd/mofu/releases">All versions</a><a href="https://github.com/Lysprd/mofu/issues">Report a problem</a><a href="https://github.com/Lysprd/mofu/blob/main/THIRD_PARTY_LICENSES.md">Credits</a><a href="https://github.com/Lysprd/mofu">GitHub</a><a href="https://buymeacoffee.com/lysprd">Buy me a coffee</a></nav></footer></div>
 </section>
 </main>
 
-<div id="panel" hidden role="dialog" aria-label="Choose your cat">
+<div id="panel" hidden role="dialog" aria-labelledby="panel-name">
+  <h2 id="panel-name">Your cat</h2>
   <button class="close" data-act="cat" aria-label="Close">×</button>
-  <div class="faces">
-    <button data-preset="Nori"><img src="cats/nori.webp" alt="">Nori</button>
-    <button data-preset="Mochi"><img src="cats/mochi.webp" alt="">Mochi</button>
-    <button data-preset="Yuzu"><img src="cats/yuzu.webp" alt="">Yuzu</button>
-    <button data-preset="Peach"><img src="cats/peche.webp" alt="">Peach</button>
-    <button data-preset="Sesame"><img src="cats/sesame.webp" alt="">Sesame</button>
+  <div class="faces" role="radiogroup" aria-label="Starter cats">
+    <button data-preset="Nori"><img src="cats/nori.webp" alt="" loading="lazy">Nori</button>
+    <button data-preset="Mochi"><img src="cats/mochi.webp" alt="" loading="lazy">Mochi</button>
+    <button data-preset="Yuzu"><img src="cats/yuzu.webp" alt="" loading="lazy">Yuzu</button>
+    <button data-preset="Peach"><img src="cats/peche.webp" alt="" loading="lazy">Peach</button>
+    <button data-preset="Sesame"><img src="cats/sesame.webp" alt="" loading="lazy">Sesame</button>
   </div>
-  <div class="row"><span>Coat</span><div class="dots" id="coats"></div></div>
-  <div class="row"><span>Eyes</span><div class="dots" id="eyes"></div></div>
-  <div class="row"><span>Pattern</span><div class="chips" id="patterns"></div></div>
+  <div class="row"><span>Coat</span><div class="dots" id="coats" role="radiogroup" aria-label="Coat"></div></div>
+  <div class="row"><span>Eyes</span><div class="dots" id="eyes" role="radiogroup" aria-label="Eyes"></div></div>
+  <div class="row"><span>Pattern</span><div class="chips" id="patterns" role="radiogroup" aria-label="Pattern"></div></div>
   <div class="row"><label for="fluff">Fluff</label><div class="fluff"><input type="range" id="fluff" min="0" max="100" value="0"><output for="fluff">Smooth</output></div></div>
-  <div class="row"><span>Wearing</span><div class="chips" id="wear"></div></div>
+  <div class="row"><span>Wearing</span><div class="chips" id="wear" role="radiogroup" aria-label="Wearing"></div></div>
   <button class="key" data-act="surprise">Surprise me</button>
+  <div class="page"><button data-act="pause" aria-pressed="false">Pause the page</button><button data-act="keys" aria-pressed="true">Letter shortcuts</button></div>
 </div>
 
-<div id="bar" role="toolbar" aria-label="Play with Mofu">
+<div id="bar" role="group" tabindex="-1" aria-label="Play with Mofu">
   <button data-act="cat" aria-expanded="false" aria-controls="panel" aria-label="Your cat" title="Cat (C)"><svg viewBox="150 140 720 740" aria-hidden="true"><path fill="var(--coat,#070709)" stroke="#17171b" stroke-width="26" d="M196 581C215 510 208 466 222 365C235 268 260 155 297 151C342 146 417 300 456 364C465 379 476 372 508 372C538 372 548 379 557 365C610 273 689 134 730 153C773 173 797 361 800 483C802 534 838 574 838 647C838 789 704 866 505 866C309 866 145 781 196 581Z"/><g fill="var(--eyes,#ffcf56)"><circle cx="356" cy="621" r="89"/><circle cx="643" cy="621" r="91"/></g><g fill="#0b0b0e"><circle cx="352" cy="617" r="60"/><circle cx="639" cy="617" r="62"/></g></svg>Cat</button>
   <button data-act="fish" aria-label="Treat" title="Treat (T)"><svg viewBox="1 3 32 28" aria-hidden="true"><path fill="#e89e4f" d="M11 17 2.500 10l2 7-2 7zM9 17c3-10 17-11 22.500 0C26 28 12 27 9 17"/><path d="M17 12.500c2 3 2 6 0 9" fill="none" stroke="#c97a2c" stroke-width="1.600" stroke-linecap="round"/><circle cx="25" cy="15" r="1.700" fill="#2e241f"/></svg>Treat</button>
   <button data-act="yarn" aria-label="Yarn" title="Yarn (Y)"><svg viewBox="1 1 38 38" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#d9507f"/><g fill="none" stroke="#f7a9c3" stroke-width="2.200" stroke-linecap="round"><path d="M7 14c9-5 18-3 26 6M5.500 20c10-4 18 0 24 9M17 5c8 2 14 7 17 15M12 7c-1 8 1 19 7 27"/></g></svg>Yarn</button>
@@ -527,7 +750,7 @@ footer{position:absolute;left:var(--gut);right:var(--gut);bottom:126px;display:f
   <button data-act="sound" aria-label="Sound" title="Sound (M)"><svg viewBox="4 4 27 27" aria-hidden="true"><path fill="#5c5169" stroke="#5c5169" stroke-width="2" stroke-linejoin="round" d="M7 14h4.500l5.500-4.500v15L11.500 20H7z"/><path class="waves" fill="none" stroke="#5c5169" stroke-width="2.400" stroke-linecap="round" d="M20.500 13.500c1.800 2 1.800 5 0 7M24 10.500c3.500 4 3.500 9 0 13"/></svg>Sound</button>
 </div>
 
-<script src="mofu-engine.js"></script>
-<script src="mofu-site.js"></script>
+<script src="mofu-engine.js" defer></script>
+<script src="mofu-site.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+name: I have an idea
+description: A new trick, a hat, something that would make Mofu nicer to live with.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would it help, or make you smile?

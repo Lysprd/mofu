@@ -34,6 +34,14 @@ SOFTWARE.
 
 ---
 
+## Inter
+
+The Linux version carries the [Inter](https://github.com/rsms/inter) typeface (Regular, Medium and SemiBold).
+
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter), under the SIL Open Font License 1.1. See [fonts/OFL.txt](fonts/OFL.txt), or `licenses/LICENSE-Inter.txt` in the Linux archive.
+
+---
+
 ## Go & golang.org/x/image
 
 See [LICENSE-Go.txt](LICENSE-Go.txt) and [LICENSE-x-image.txt](LICENSE-x-image.txt) for full BSD-3-Clause notices.

@@ -48,7 +48,7 @@ Most desktop pets run a whole browser in Electron, get in the way during calls, 
 | | Download | Memory | Engine frame time | Background network requests |
 |:--|:--:|:--:|:--:|:--:|
 | **macOS** (Apple M1) | **8.1 MB** `.dmg`, Apple Silicon and Intel | **~39 MB** | **0.60 ms** | **0** |
-| **Windows x64** | **5.1 MB** installer, **3.9 MB** portable | **~42 MB** | **0.52 ms** | **0** |
+| **Windows x64** | **5.6 MB** installer, **3.9 MB** portable | **~42 MB** | **0.52 ms** | **0** |
 
 <br />
 

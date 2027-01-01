@@ -14,9 +14,9 @@
 Zero clutter, zero telemetry, no Electron. It keeps you company while you work and steps aside the second you need your screen.</p>
 
 <p>
-  <a href="https://github.com/Lysprd/mofu/releases/download/v1.5.0/Mofu-1.3-macOS.dmg"><strong>Download for macOS</strong></a>
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-macOS.dmg"><strong>Download for macOS</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://github.com/Lysprd/mofu/releases/download/v1.5.0/Mofu-1.3-Windows-x64-Setup.exe"><strong>Download for Windows x64</strong></a> (<a href="https://github.com/Lysprd/mofu/releases/download/v1.5.0/Mofu-1.3-Windows-x64.zip">portable .zip</a>)
+  <a href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-Windows-x64-Setup.exe"><strong>Download for Windows x64</strong></a> (<a href="https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-Windows-x64.zip">portable .zip</a>)
   &nbsp;&middot;&nbsp;
   <a href="https://lysprd.github.io/mofu/"><strong>Try it live in your browser →</strong></a>
   &nbsp;&middot;&nbsp;
@@ -47,8 +47,8 @@ Most desktop pets run a whole browser in Electron, get in the way during calls, 
 
 | | Download | Memory | Engine frame time | Background network requests |
 |:--|:--:|:--:|:--:|:--:|
-| **macOS** (Apple M1) | `.dmg` | **~39 MB** | **0.60 ms** | **0** |
-| **Windows x64** | **6.0 MB** installer, **3.7 MB** portable | **~42 MB** | **0.52 ms** | **0** |
+| **macOS** (Apple M1) | **8.1 MB** `.dmg`, Apple Silicon and Intel | **~39 MB** | **0.60 ms** | **0** |
+| **Windows x64** | **5.1 MB** installer, **3.9 MB** portable | **~42 MB** | **0.52 ms** | **0** |
 
 <br />
 
@@ -101,11 +101,11 @@ See [GUIDE.md](GUIDE.md) for all shortcuts, accessories, and privacy details.
 
 ## Install
 
-1. **macOS (Apple Silicon):** download [Mofu-1.3-macOS.dmg](https://github.com/Lysprd/mofu/releases/download/v1.5.0/Mofu-1.3-macOS.dmg), open it, and drag Mofu to *Applications*. The first time, right-click it and choose *Open*.
-2. **Windows (x64):** run [Mofu-1.3-Windows-x64-Setup.exe](https://github.com/Lysprd/mofu/releases/download/v1.5.0/Mofu-1.3-Windows-x64-Setup.exe). One click, no administrator rights. It installs Mofu for your account, adds it to the Start menu, turns on *Launch at login* (you can switch it off in the Studio) and opens the Studio. Prefer no installer? Unzip the [portable .zip](https://github.com/Lysprd/mofu/releases/download/v1.5.0/Mofu-1.3-Windows-x64.zip) and run `Mofu.exe`.
+1. **macOS 13 or later (Apple Silicon and Intel):** download [Mofu-1.5.1-macOS.dmg](https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-macOS.dmg), open it, and drag Mofu to *Applications*. Mofu is not notarized by Apple yet, so macOS blocks it the first time: open it once, click *Done*, then go to *System Settings › Privacy & Security* and click *Open Anyway*.
+2. **Windows (x64):** run [Mofu-1.5.1-Windows-x64-Setup.exe](https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-Windows-x64-Setup.exe). No administrator rights. It installs Mofu for your account, adds it to the Start menu, offers *Launch at login* and opens the Studio. Remove it any time from *Settings › Apps*. Prefer no installer? Unzip the [portable .zip](https://github.com/Lysprd/mofu/releases/download/v1.5.1/Mofu-1.5.1-Windows-x64.zip) and run `Mofu.exe`.
 3. **Or try it right now:** [lysprd.github.io/mofu](https://lysprd.github.io/mofu/) runs Mofu’s own Rust engine in WebAssembly.
 
-Later versions are one click away with **Check for updates…** in the menu or the Studio. If you have 1.3.1 or earlier, download 1.5.0 by hand once.
+Later versions are one click away with **Check for updates…** in the menu or the Studio. On a Mac, or with 1.3.1 or earlier, download 1.5.1 by hand once: the macOS packages before 1.5.1 could not open on other computers.
 
 <br />
 
@@ -113,7 +113,7 @@ Later versions are one click away with **Check for updates…** in the menu or t
 
 <p align="center">
   <sub>
-    © 2026 Lysprd (<a href="LICENSE">LICENSE</a>) &middot;
+    © 2026–2027 Lysprd (<a href="LICENSE">LICENSE</a>) &middot;
     Procedural foundations adapted from PawCursor (<a href="THIRD_PARTY_LICENSES.md">MIT</a>) &middot;
     <a href="https://buymeacoffee.com/lysprd">Support Mofu ☕</a>
   </sub>
